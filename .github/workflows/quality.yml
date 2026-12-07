@@ -36,5 +36,10 @@ jobs:
         run: uv run pyright soca
       - name: Lint
         run: uv run ruff check soca tests eval
+      # `[tool.ruff.lint] ignore = ["E501"]` carries the comment "let formatter
+      # handle" — but nothing ran the formatter, so line length was enforced by
+      # nobody. Adding the check here is what makes that ignore honest.
+      - name: Format check
+        run: uv run ruff format --check soca tests eval
       - name: Test
         run: uv run pytest -q -m "not real_model"
