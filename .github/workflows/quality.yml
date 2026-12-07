@@ -9,7 +9,12 @@ permissions:
 
 jobs:
   python:
-    runs-on: ubuntu-latest
+    # Pinned, like every other runner in this repository. `ubuntu-latest` moved
+    # to ubuntu-26.04 on 2026-11-29, where PortAudio has no audio server to
+    # connect to and `import sounddevice` fails at collection — 97 test modules
+    # import the runtime transitively. desktop-package.yml already pins this
+    # same image and kept working throughout.
+    runs-on: ubuntu-22.04
     strategy:
       matrix:
         python-version: ["3.11", "3.12"]

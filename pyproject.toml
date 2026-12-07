@@ -14,7 +14,6 @@ dependencies = [
     "soundfile>=0.12",
     "sounddevice>=0.5",
     "scipy>=1.13",
-    "tqdm>=4.66",
     "rich>=13.7", # pretty terminal output for the metrics logger
     "markdown-it-py>=4.0,<5", # parse vault navigation metadata safely
     "click>=8.1", # CLI framework
@@ -31,7 +30,7 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "ruff>=0.7",
-    "pyright>=1.1.400",
+    "pyright>=1.1.414",
     "ipython>=8.0",
     "jupyter>=1.0",
 ]
