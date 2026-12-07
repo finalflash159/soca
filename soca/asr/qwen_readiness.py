@@ -103,11 +103,19 @@ def _inspect_runtime(spec: QwenASRArtifactSpec, root: Path) -> str | None:
     }
     if set(payload) != expected_fields:
         return "worker runtime receipt fields do not match schema"
+    # `environment` is deliberately excluded. It records the absolute `.venv`
+    # path at provisioning time, so moving the checkout invalidated an otherwise
+    # identical runtime: same lock digest, same interpreter, same resident
+    # packages. It stays in the receipt for diagnostics.
+    #
+    # Nothing is lost by dropping it. The receipt lives inside the runtime root
+    # it describes, so anyone able to write it can write a matching path; what
+    # actually binds this runtime to the selected artifact is the pair of lock
+    # digests below, which are content.
     if (
         payload.get("schema_version") != 1
         or payload.get("lock_sha256") != lock_digest
         or spec.runtime_lock_digest != lock_digest
-        or payload.get("environment") != str((root / ".venv").resolve())
     ):
         return "worker runtime identity does not match artifact"
     if not python_path.is_file():

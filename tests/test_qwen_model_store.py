@@ -409,6 +409,104 @@ def test_quick_verify_survives_a_volume_device_change(tmp_path: Path) -> None:
     assert store.inspect(spec).state is ArtifactState.PROVISIONED
 
 
+def test_quick_verify_survives_a_relocated_store(tmp_path: Path) -> None:
+    """Moving the store must not invalidate an artifact.
+
+    `model_path` records where the bytes were installed. The expected side is
+    derived from the store root, which honours `SOCA_MODEL_ROOT` and
+    `XDG_DATA_HOME`, so the recorded string and the derived one diverge whenever
+    the checkout or the configured root moves. Nothing about the artifact
+    changes. The receipt's own location already proves which artifact and root
+    it belongs to, so the comparison could only ever detect the move.
+    """
+    spec, source, root = _fixture(tmp_path)
+    store = QwenArtifactStore(root, disk_free=lambda _: spec.total_bytes * 3)
+    _install(
+        store,
+        spec,
+        source,
+        source_kind=ArtifactSourceKind.UPSTREAM,
+        health_probe=lambda _: {"transcript": "ok"},
+    )
+
+    receipt_path = spec.receipt_path(root)
+    payload = json.loads(receipt_path.read_text(encoding="utf-8"))
+    payload["model_path"] = "/previous/volume/models/asr/qwen_test/" + "a" * 40
+    mode = stat.S_IMODE(receipt_path.stat().st_mode)
+    receipt_path.chmod(0o600)
+    receipt_path.write_text(json.dumps(payload), encoding="utf-8")
+    receipt_path.chmod(mode)
+
+    store.verify(spec, deep=False)
+    assert store.inspect(spec).state is ArtifactState.PROVISIONED
+
+
+def test_quick_verify_survives_a_permission_change(tmp_path: Path) -> None:
+    """`ctime` is the inode-change time, not a content timestamp.
+
+    A rename, a `chmod` or a link-count change updates it while every byte stays
+    identical — the same category error as `st_dev`. The chmod here is real
+    rather than mocked, and the test asserts `ctime_ns` actually moved so it
+    cannot pass vacuously.
+    """
+    spec, source, root = _fixture(tmp_path)
+    store = QwenArtifactStore(root, disk_free=lambda _: spec.total_bytes * 3)
+    _install(
+        store,
+        spec,
+        source,
+        source_kind=ArtifactSourceKind.UPSTREAM,
+        health_probe=lambda _: {"transcript": "ok"},
+    )
+
+    config = spec.model_path(root) / "config.json"
+    before = config.stat()
+    config.chmod(0o600)
+    config.chmod(stat.S_IMODE(before.st_mode))
+    after = config.stat()
+    assert after.st_ctime_ns != before.st_ctime_ns
+    assert after.st_mtime_ns == before.st_mtime_ns
+
+    store.verify(spec, deep=False)
+    assert store.inspect(spec).state is ArtifactState.PROVISIONED
+
+
+def test_quick_verify_still_rejects_a_byte_change_after_a_permission_change(
+    tmp_path: Path,
+) -> None:
+    """The negative control for the two tests above.
+
+    Dropping `model_path` and `ctime_ns` must not widen what the store accepts.
+    Rewritten bytes still move `mtime_ns`, and that is still terminal.
+    """
+    spec, source, root = _fixture(tmp_path)
+    store = QwenArtifactStore(root, disk_free=lambda _: spec.total_bytes * 3)
+    _install(
+        store,
+        spec,
+        source,
+        source_kind=ArtifactSourceKind.UPSTREAM,
+        health_probe=lambda _: {"transcript": "ok"},
+    )
+
+    receipt_path = spec.receipt_path(root)
+    payload = json.loads(receipt_path.read_text(encoding="utf-8"))
+    payload["model_path"] = "/previous/volume/models/asr/qwen_test/" + "a" * 40
+    mode = stat.S_IMODE(receipt_path.stat().st_mode)
+    receipt_path.chmod(0o600)
+    receipt_path.write_text(json.dumps(payload), encoding="utf-8")
+    receipt_path.chmod(mode)
+
+    config = spec.model_path(root) / "config.json"
+    config_mode = stat.S_IMODE(config.stat().st_mode)
+    config.chmod(0o600)
+    config.write_text(json.dumps({"model_type": "qwen3_asr", "architectures": ["x"]}))
+    config.chmod(config_mode)
+
+    with pytest.raises(ArtifactInvalid):
+        store.verify(spec, deep=False)
+
+
 def test_quick_verify_names_the_fields_that_changed(tmp_path: Path) -> None:
     spec, source, root = _fixture(tmp_path)
     store = QwenArtifactStore(root, disk_free=lambda _: spec.total_bytes * 3)
