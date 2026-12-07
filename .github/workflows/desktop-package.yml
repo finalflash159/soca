@@ -1,21 +1,37 @@
 name: desktop-package
 
+# Native packaging runs on demand only, paused 2026-12-07.
+#
+# Two reasons, both about cost rather than correctness. A three-platform native
+# build takes 30-50 minutes per pull request, and it fired on any change to
+# `pyproject.toml` or `uv.lock` — including dependency housekeeping that cannot
+# affect a bundle. Separately, the `macos-14` label stopped being assignable
+# between 2026-09-22 and 2026-12-07: the job is cancelled before a runner is
+# allocated, so the matrix cannot go green on a pull request regardless.
+#
+# Nothing is deleted. The jobs below are unchanged and still run via
+# `gh workflow run desktop-package.yml`, and `desktop-release.yml` is untouched
+# because it triggers on `v*` tags, not on this workflow.
+#
+# To restore automatic runs, reinstate the trigger below and first replace
+# `macos-14` in the matrix with a label that is still served:
+#
+#   pull_request:
+#     paths:
+#       - ".github/workflows/desktop-package.yml"
+#       - ".github/workflows/desktop-release.yml"
+#       - "desktop/**"
+#       - "scripts/build_desktop_sidecar.py"
+#       - "scripts/download_smart_turn.py"
+#       - "scripts/verify_desktop_sidecar.py"
+#       - "scripts/write_tauri_release_config.py"
+#       - "soca/**"
+#       - "tests/test_desktop_sidecar_build.py"
+#       - "tests/test_engine_packaged_storage_flow.py"
+#       - "tests/test_tauri_release_config.py"
+#       - "pyproject.toml"
+#       - "uv.lock"
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/desktop-package.yml"
-      - ".github/workflows/desktop-release.yml"
-      - "desktop/**"
-      - "scripts/build_desktop_sidecar.py"
-      - "scripts/download_smart_turn.py"
-      - "scripts/verify_desktop_sidecar.py"
-      - "scripts/write_tauri_release_config.py"
-      - "soca/**"
-      - "tests/test_desktop_sidecar_build.py"
-      - "tests/test_engine_packaged_storage_flow.py"
-      - "tests/test_tauri_release_config.py"
-      - "pyproject.toml"
-      - "uv.lock"
   workflow_dispatch:
 
 permissions:

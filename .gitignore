@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 .venv/
+.venv-*/
 venv/
 *.egg-info/
 dist/
@@ -70,6 +71,8 @@ external/**/*.mp4
 
 # Local agent/project memory
 .brv/
+.claude/worktrees/
+.claude/scheduled_tasks.lock
 
 # IDE
 .vscode/

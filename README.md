@@ -83,8 +83,13 @@ repository so the public presentation can remain concise while this repository
 keeps the implementation, release gates and detailed evidence authoritative.
 
 <p align="center">
-  <img src="docs/assets/soca-teaser.gif" alt="SoCa terminal demo showing a grounded Vietnamese voice-assistant response" width="900">
+  <a href="https://soca-page.vercel.app/">
+    <img src="docs/assets/soca-teaser.jpg" alt="SoCa terminal UI answering two Vietnamese questions, each answer carrying numbered citations to vault files and line ranges" width="900">
+  </a>
 </p>
+
+<p align="center"><em>One frame from the demo: two grounded answers, each citation naming the
+vault file and line range it came from. <a href="https://soca-page.vercel.app/">Watch the full recording</a>.</em></p>
 
 ## What SoCa does
 
