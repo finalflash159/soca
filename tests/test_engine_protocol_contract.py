@@ -11,12 +11,16 @@ from soca.core.workflow.protocol import CURRENT_PROTOCOL_VERSION, SUPPORTED_PROT
 from tests.test_engine import ProtocolCapture, make_text_config
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE_SOURCE = ROOT / "soca" / "app" / "engine.py"
+# A glob, not a single file: the engine is split across `engine*.py` modules and
+# an emit site may live in any of them. Hard-coding `engine.py` made this scan
+# report a documented event as unemitted the moment a payload builder moved to a
+# sibling module, which is a layout change and not a protocol change.
+ENGINE_SOURCES = sorted((ROOT / "soca" / "app").glob("engine*.py"))
 VOICE_SOURCE = ROOT / "soca" / "app" / "voice_controller.py"
 PROTOCOL_DOC = ROOT / "docs" / "18-engine-protocol.md"
 
 # Emitted from the workflow envelope, not as flat `"event": "..."` literals, so
-# a source scan of engine.py cannot see them.
+# a source scan of the engine modules cannot see them.
 WORKFLOW_EVENT_NAMES = frozenset(member.value for member in EventType)
 SESSION_EVENT_NAMES = frozenset({"session_snapshot", "session_turns_page"})
 
@@ -37,7 +41,8 @@ def _doc_cells() -> str:
 
 
 def _engine_source() -> str:
-    return ENGINE_SOURCE.read_text(encoding="utf-8")
+    assert ENGINE_SOURCES, "no soca/app/engine*.py module found to scan"
+    return "\n".join(path.read_text(encoding="utf-8") for path in ENGINE_SOURCES)
 
 
 def _flat_event_names() -> frozenset[str]:
