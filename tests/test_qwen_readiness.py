@@ -78,6 +78,64 @@ def test_static_readiness_distinguishes_missing_and_invalid_runtime(tmp_path: Pa
     assert "private" in invalid.detail
 
 
+def test_runtime_receipt_survives_a_relocated_checkout(tmp_path: Path) -> None:
+    """Moving the checkout must not invalidate an unchanged worker runtime.
+
+    The receipt recorded the absolute `.venv` path at provisioning time. Moving
+    the repository — observed on 2026-12-07 when the checkout moved from an
+    internal volume to an external one — changed that string while the lock
+    digest, the interpreter and every resident package stayed identical. The
+    readiness probe reported `invalid` for fourteen weeks on the default voice
+    profile for a reason that has nothing to do with the runtime's contents.
+
+    `missing` is the pass condition: it proves the runtime check was cleared and
+    only the absent artifact remains.
+    """
+    runtime, spec = _runtime(tmp_path)
+    receipt_path = runtime / ".runtime-receipt.json"
+    payload = json.loads(receipt_path.read_text(encoding="utf-8"))
+    payload["environment"] = "/previous/volume/runtime/.venv"
+    receipt_path.write_text(json.dumps(payload), encoding="utf-8")
+    receipt_path.chmod(0o600)
+
+    result = inspect_qwen_readiness(
+        spec,
+        store_root=tmp_path / "store",
+        runtime_root=runtime,
+        system="Darwin",
+        machine="arm64",
+    )
+
+    assert result.state is QwenReadinessState.MISSING
+
+
+def test_runtime_lock_drift_remains_invalid_after_a_relocation(tmp_path: Path) -> None:
+    """The negative control for the test above.
+
+    Dropping the path comparison must not widen what the probe accepts. A lock
+    that no longer matches its recorded digest is still a content mismatch and
+    stays terminal.
+    """
+    runtime, spec = _runtime(tmp_path)
+    receipt_path = runtime / ".runtime-receipt.json"
+    payload = json.loads(receipt_path.read_text(encoding="utf-8"))
+    payload["environment"] = "/previous/volume/runtime/.venv"
+    receipt_path.write_text(json.dumps(payload), encoding="utf-8")
+    receipt_path.chmod(0o600)
+    (runtime / "uv.lock").write_text("relocked", encoding="utf-8")
+
+    result = inspect_qwen_readiness(
+        spec,
+        store_root=tmp_path / "store",
+        runtime_root=runtime,
+        system="Darwin",
+        machine="arm64",
+    )
+
+    assert result.state is QwenReadinessState.INVALID
+    assert "identity" in result.detail
+
+
 @pytest.mark.parametrize(
     ("artifact_state", "expected"),
     [

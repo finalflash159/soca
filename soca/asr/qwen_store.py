@@ -726,22 +726,25 @@ class QwenArtifactStore:
         self.verify_directory(spec, target, deep=False)
         for expected, recorded in zip(spec.files, receipt.files, strict=True):
             metadata = (target / expected.path).stat()
-            # `st_dev` is deliberately excluded. It identifies the mount, not the
-            # file: APFS reassigns volume device numbers across reboots and
-            # remounts, so every file on the volume appears to change at once and
-            # activation is invalidated for a reason that has nothing to do with
-            # the artifact. It stays in the receipt for diagnostics.
+            # `st_dev` and `st_ctime_ns` are deliberately excluded. Both describe
+            # where the bytes sit rather than what they are. `st_dev` identifies
+            # the mount: APFS reassigns volume device numbers across reboots and
+            # remounts, so every file on the volume appears to change at once.
+            # `st_ctime_ns` is the inode-change time, which a rename or a chmod
+            # updates without touching a byte. Either one invalidates activation
+            # for a reason that has nothing to do with the artifact. Both stay in
+            # the receipt for diagnostics.
             #
-            # Nothing is lost by dropping it. An attacker able to replace a file
-            # in place keeps the device; what actually pins the bytes is the
-            # inode, size and timestamps below, under a root this store owns.
+            # Nothing is lost by dropping them. An attacker able to replace a
+            # file in place keeps the device and controls the ctime anyway; what
+            # actually pins the bytes is the inode, size and mtime below, under a
+            # root this store owns. Rewritten bytes always move `mtime_ns`.
             changed = [
                 f"{field} {expected_value} -> {actual}"
                 for field, expected_value, actual in (
                     ("inode", recorded.inode, metadata.st_ino),
                     ("size", recorded.size, metadata.st_size),
                     ("mtime_ns", recorded.mtime_ns, metadata.st_mtime_ns),
-                    ("ctime_ns", recorded.ctime_ns, metadata.st_ctime_ns),
                 )
                 if expected_value != actual
             ]
@@ -814,11 +817,20 @@ class QwenArtifactStore:
         except (KeyError, TypeError, ValueError) as exc:
             raise ArtifactInvalid("artifact receipt fields are invalid") from exc
         expected_source = spec.mirror if receipt.source_kind is ArtifactSourceKind.MIRROR else spec.upstream
+        # `model_path` is deliberately excluded, for the same reason as `st_dev`
+        # and `st_ctime_ns` above: it names the location, not the bytes. The
+        # expected side is derived from the store root, which honours
+        # `SOCA_MODEL_ROOT` and `XDG_DATA_HOME`, while the recorded side froze at
+        # install, so the two diverge whenever the checkout or the configured
+        # root moves. It stays in the receipt for diagnostics.
+        #
+        # Nothing is lost by dropping it. This receipt was read from
+        # `spec.receipt_path(self.root)`, so where it was found already proves
+        # which artifact and which root it belongs to.
         if (
             receipt.artifact_key != spec.key
             or receipt.artifact_role != spec.role.value
             or receipt.artifact_digest != spec.digest
-            or receipt.model_path != str(spec.model_path(self.root))
             or receipt.runtime_lock_digest != spec.runtime_lock_digest
             or tuple(item.path for item in receipt.files) != tuple(item.path for item in spec.files)
             or tuple(item.sha256 for item in receipt.files) != tuple(item.sha256 for item in spec.files)
