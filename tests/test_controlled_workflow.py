@@ -38,9 +38,7 @@ from soca.tools import (
 def _schema_keywords(schema: object) -> set[str]:
     if isinstance(schema, dict):
         return set(schema) | {
-            keyword
-            for value in schema.values()
-            for keyword in _schema_keywords(value)
+            keyword for value in schema.values() for keyword in _schema_keywords(value)
         }
     if isinstance(schema, list):
         return {keyword for value in schema for keyword in _schema_keywords(value)}

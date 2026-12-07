@@ -50,7 +50,11 @@ def test_audio_input_status_marks_system_default(monkeypatch):
         "selected_label": "USB Headset",
         "uses_system_default": True,
         "devices": [
-            {"id": "Built-in Microphone", "label": "Built-in Microphone", "is_system_default": False},
+            {
+                "id": "Built-in Microphone",
+                "label": "Built-in Microphone",
+                "is_system_default": False,
+            },
             {"id": "USB Headset", "label": "USB Headset", "is_system_default": True},
         ],
     }

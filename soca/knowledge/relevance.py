@@ -157,11 +157,7 @@ def assess_relevance(
         )
 
     best_fusion_score = max(
-        (
-            float(hit.fusion_score)
-            for hit, _, _ in explicit
-            if hit.fusion_score is not None
-        ),
+        (float(hit.fusion_score) for hit, _, _ in explicit if hit.fusion_score is not None),
         default=None,
     )
     accepted = tuple(
@@ -170,8 +166,7 @@ def assess_relevance(
         if best_fusion_score is None
         or best_fusion_score <= 0
         or hit.fusion_score is None
-        or float(hit.fusion_score) / best_fusion_score
-        >= resolved.min_fusion_score_ratio
+        or float(hit.fusion_score) / best_fusion_score >= resolved.min_fusion_score_ratio
     )
     rejected_count = len(hits) - len(accepted)
     if not accepted:
@@ -279,15 +274,9 @@ def _admission_signal(
         hit,
         accent_fold_weight=policy.accent_fold_weight,
     )
-    lexical_signal = (
-        lexical_coverage if lexical_coverage >= policy.min_lexical_coverage else None
-    )
+    lexical_signal = lexical_coverage if lexical_coverage >= policy.min_lexical_coverage else None
     sparse_signal = None
-    if (
-        max_sparse_score is not None
-        and max_sparse_score > 0
-        and hit.sparse_score is not None
-    ):
+    if max_sparse_score is not None and max_sparse_score > 0 and hit.sparse_score is not None:
         ratio = hit.sparse_score / max_sparse_score
         if ratio >= policy.min_sparse_score_ratio and lexical_signal is not None:
             sparse_signal = ratio
@@ -350,9 +339,7 @@ def _lexical_coverage(
 
     folded_query_terms = set(tokenize_terms(query))
     folded_evidence_terms = set(tokenize_terms(evidence_text))
-    folded_coverage = len(folded_query_terms & folded_evidence_terms) / len(
-        folded_query_terms
-    )
+    folded_coverage = len(folded_query_terms & folded_evidence_terms) / len(folded_query_terms)
     return exact_coverage + (folded_coverage - exact_coverage) * accent_fold_weight
 
 

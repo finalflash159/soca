@@ -44,19 +44,13 @@ TECHNICAL_SPEECH_FORMS: dict[str, TechnicalSpeechForm] = {
     "scaling": TechnicalSpeechForm("sờ cê lình", duration_scale=1.1),
     "activation": TechnicalSpeechForm("ắc ti vây sần", duration_scale=1.15),
     "sparsity": TechnicalSpeechForm("sờ pác si ti", duration_scale=1.1),
-    "interpretability": TechnicalSpeechForm(
-        "in tơ pờ rơ tơ bi li ti", duration_scale=1.2
-    ),
+    "interpretability": TechnicalSpeechForm("in tơ pờ rơ tơ bi li ti", duration_scale=1.2),
     "factuality": TechnicalSpeechForm("phác chu a li ti", duration_scale=1.15),
     "recompute": TechnicalSpeechForm("ri cầm piut", duration_scale=1.1),
-    "err_connection_reset": TechnicalSpeechForm(
-        "lỗi kết nối bị ngắt", duration_scale=1.1
-    ),
+    "err_connection_reset": TechnicalSpeechForm("lỗi kết nối bị ngắt", duration_scale=1.1),
     # The foreign IPA output is distorted by the Vietnamese checkpoint. Native
     # syllables make the borrowed Vietnamese reading stable; the pause prevents
     # the following initialism from collapsing into the final consonant.
     "remote": TechnicalSpeechForm("ri mốt", duration_scale=1.15, pause_after=True),
-    "transformer": TechnicalSpeechForm(
-        "trăn phơ mơ", duration_scale=1.15, pause_after=True
-    ),
+    "transformer": TechnicalSpeechForm("trăn phơ mơ", duration_scale=1.15, pause_after=True),
 }

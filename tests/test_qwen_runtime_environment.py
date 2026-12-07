@@ -66,9 +66,7 @@ def test_worker_sbom_matches_the_minimal_runtime() -> None:
 
 def test_runtime_benchmark_evidence_is_reproducible_release_evidence() -> None:
     evidence = json.loads(
-        Path("research/qwen_runtime_layouts/results/macos-arm64.json").read_text(
-            encoding="utf-8"
-        )
+        Path("research/qwen_runtime_layouts/results/macos-arm64.json").read_text(encoding="utf-8")
     )
 
     assert evidence["run_type"] == "release_benchmark"

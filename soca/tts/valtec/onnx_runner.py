@@ -249,11 +249,7 @@ class ValtecOnnxTTS:
         started_at = time.perf_counter()
         self._ensure_loaded()
         sid = np.array([self._speaker_id(selected_voice)], dtype=np.int64)
-        plan = (
-            self._plan_chunks(text_clean)
-            if self._sentence_chunking
-            else [(text_clean, 0.0)]
-        )
+        plan = self._plan_chunks(text_clean) if self._sentence_chunking else [(text_clean, 0.0)]
         fade_samples = int(EDGE_FADE_SECONDS * self._sample_rate)
 
         chunk_audios: list[np.ndarray] = []
@@ -268,16 +264,13 @@ class ValtecOnnxTTS:
         pieces: list[np.ndarray] = []
         if len(plan) > 1:
             trimmed = [
-                _trim_edge_silence(chunk_audio, self._sample_rate)
-                for chunk_audio in chunk_audios
+                _trim_edge_silence(chunk_audio, self._sample_rate) for chunk_audio in chunk_audios
             ]
             for chunk_audio, (_text, gap_seconds) in zip(
                 _match_loudness(trimmed), plan, strict=True
             ):
                 if pieces:
-                    pieces.append(
-                        np.zeros(int(gap_seconds * self._sample_rate), dtype=np.float32)
-                    )
+                    pieces.append(np.zeros(int(gap_seconds * self._sample_rate), dtype=np.float32))
                 pieces.append(_fade_edges(chunk_audio, fade_samples))
         else:
             pieces = chunk_audios
@@ -308,9 +301,7 @@ class ValtecOnnxTTS:
                 plan.append((sentence, INTER_SENTENCE_SILENCE_SECONDS))
                 continue
             clauses = [
-                clause.strip()
-                for clause in CLAUSE_BOUNDARY.split(sentence)
-                if clause.strip()
+                clause.strip() for clause in CLAUSE_BOUNDARY.split(sentence) if clause.strip()
             ]
             plan.extend(
                 (
@@ -321,9 +312,7 @@ class ValtecOnnxTTS:
             )
         return plan
 
-    def _render_chunk(
-        self, text: str, sid: np.ndarray
-    ) -> tuple[np.ndarray, dict[str, Any]]:
+    def _render_chunk(self, text: str, sid: np.ndarray) -> tuple[np.ndarray, dict[str, Any]]:
         model_inputs = self.frontend.prepare(text)
         seq_len = len(model_inputs.phone_ids)
         inputs = {
@@ -384,9 +373,7 @@ class ValtecOnnxTTS:
         }
         return audio_np, metadata
 
-    def _paced_length_scale(
-        self, model_inputs: Any, logw: np.ndarray, x_mask: np.ndarray
-    ) -> float:
+    def _paced_length_scale(self, model_inputs: Any, logw: np.ndarray, x_mask: np.ndarray) -> float:
         """Cap chunks whose predicted speaking rate would sound slurred."""
         length_scale = self._length_scale
         spoken_phones = sum(1 for phone in model_inputs.phone_ids if phone != 0)
@@ -434,4 +421,6 @@ class ValtecOnnxTTS:
 
         noise = self._rng.standard_normal(expanded_mp.shape, dtype=np.float32) * noise_scale
         z_p = expanded_mp + np.exp(expanded_logs) * noise
-        return z_p[None].astype(np.float32, copy=False), np.ones((1, 1, z_p.shape[1]), dtype=np.float32)
+        return z_p[None].astype(np.float32, copy=False), np.ones(
+            (1, 1, z_p.shape[1]), dtype=np.float32
+        )

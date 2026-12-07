@@ -221,16 +221,10 @@ def main(
         sampled_scenario_count=len(scenarios),
         scored_pair_count=report.n_total,
         dataset=file_set_identity(
-            tuple(
-                path
-                for scenario in scenarios
-                for path in (scenario.mic_path, scenario.lpb_path)
-            )
+            tuple(path for scenario in scenarios for path in (scenario.mic_path, scenario.lpb_path))
         ),
         models={"silero_vad": _silero_identity()},
-        software=package_versions(
-            ("numpy", "pywebrtc-audio", "silero-vad", "soundfile", "torch")
-        ),
+        software=package_versions(("numpy", "pywebrtc-audio", "silero-vad", "soundfile", "torch")),
         gate={
             "passed": report.n_echo_only == n_per_condition
             and report.n_double_talk == n_per_condition,

@@ -40,6 +40,7 @@ class SemanticTurnExample:
     sources: tuple[str, ...] = ()
     handler: str | None = None
 
+
 def _normalize_text(text: str) -> str:
     return " ".join(text.strip().split())
 
@@ -146,9 +147,7 @@ class SemanticTurnRouter:
         margin = top_score - ranked[1][1] if len(ranked) > 1 else None
         score_map = {name: round(score, 6) for name, score in ranked}
         raw_source_scores = self._source_scores(scores)
-        source_score_map = {
-            source: round(score, 6) for source, score in raw_source_scores.items()
-        }
+        source_score_map = {source: round(score, 6) for source, score in raw_source_scores.items()}
         if top_score < self._config.threshold:
             self.last_tier = "none"
             self.last_decision = ToolRouterDecision(
@@ -296,7 +295,8 @@ def build_semantic_turn_router(
     if not enabled:
         return None
     vectors = np.asarray(
-        embedding_model.embed_documents(tuple(example.text for example in enabled)), dtype=np.float32
+        embedding_model.embed_documents(tuple(example.text for example in enabled)),
+        dtype=np.float32,
     )
     if vectors.ndim != 2 or vectors.shape[0] != len(enabled) or not np.isfinite(vectors).all():
         raise ValueError("semantic turn embeddings have invalid shape")

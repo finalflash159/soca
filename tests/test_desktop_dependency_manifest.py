@@ -16,9 +16,7 @@ def test_desktop_runtime_does_not_ship_shadcn_cli() -> None:
 
 def test_shadcn_tailwind_variants_are_vendored_locally() -> None:
     index_css = (DESKTOP / "src" / "index.css").read_text(encoding="utf-8")
-    variants_css = (DESKTOP / "src" / "shadcn-tailwind.css").read_text(
-        encoding="utf-8"
-    )
+    variants_css = (DESKTOP / "src" / "shadcn-tailwind.css").read_text(encoding="utf-8")
 
     assert '@import "./shadcn-tailwind.css";' in index_css
     assert '@import "shadcn/tailwind.css";' not in index_css

@@ -290,9 +290,7 @@ def _summarize(payload: dict[str, Any]) -> dict[str, Any]:
         not row["socket_removed"] or not row["ready_marker_removed"]
         for row in payload["start_stop"]
     )
-    fallback_attempts = sum(
-        not row["no_fallback_attempted"] for row in payload["start_stop"]
-    )
+    fallback_attempts = sum(not row["no_fallback_attempted"] for row in payload["start_stop"])
     return {
         "start_stop_count": len(starts),
         "start_stop_failures": sum(

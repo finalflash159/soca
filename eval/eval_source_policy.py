@@ -114,16 +114,24 @@ def evaluate(dataset: Path, predictions: Path) -> dict[str, Any]:
         predictions=predictions,
     )
     pairs = [(row, captured[row["id"]]) for row in rows if row["id"] in captured]
-    exact = sum(set(row["sources"]) == set(prediction.get("sources", [])) for row, prediction in pairs)
+    exact = sum(
+        set(row["sources"]) == set(prediction.get("sources", [])) for row, prediction in pairs
+    )
     by_profile: dict[str, dict[str, float | int]] = {}
     for profile in sorted(_PROFILES):
-        profile_pairs = [(row, prediction) for row, prediction in pairs if row["expected_source_profile"] == profile]
+        profile_pairs = [
+            (row, prediction)
+            for row, prediction in pairs
+            if row["expected_source_profile"] == profile
+        ]
         true_positive = sum(
             set(row["sources"]) == set(prediction.get("sources", []))
             and _profile(prediction.get("sources", [])) == profile
             for row, prediction in profile_pairs
         )
-        predicted_count = sum(_profile(prediction.get("sources", [])) == profile for _, prediction in pairs)
+        predicted_count = sum(
+            _profile(prediction.get("sources", [])) == profile for _, prediction in pairs
+        )
         expected_count = sum(row["expected_source_profile"] == profile for row, _ in pairs)
         by_profile[profile] = {
             "count": len(profile_pairs),
@@ -150,7 +158,9 @@ def evaluate(dataset: Path, predictions: Path) -> dict[str, Any]:
     }
 
 
-def run_local(dataset: Path, examples: Path, predictions: Path, *, threshold: float, margin: float) -> dict[str, Any]:
+def run_local(
+    dataset: Path, examples: Path, predictions: Path, *, threshold: float, margin: float
+) -> dict[str, Any]:
     rows = load_dataset(dataset)
     router = _build_router(examples, threshold=threshold, margin=margin)
     captured: list[dict[str, Any]] = []
@@ -171,7 +181,9 @@ def run_local(dataset: Path, examples: Path, predictions: Path, *, threshold: fl
             }
         )
     predictions.parent.mkdir(parents=True, exist_ok=True)
-    predictions.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in captured), encoding="utf-8")
+    predictions.write_text(
+        "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in captured), encoding="utf-8"
+    )
     return evaluate(dataset, predictions)
 
 
@@ -188,12 +200,20 @@ def main() -> int:
     if args.run_local and args.examples is None:
         parser.error("--examples is required with --run-local")
     result = (
-        run_local(args.dataset, args.examples, args.predictions, threshold=args.threshold, margin=args.margin)
+        run_local(
+            args.dataset,
+            args.examples,
+            args.predictions,
+            threshold=args.threshold,
+            margin=args.margin,
+        )
         if args.run_local
         else evaluate(args.dataset, args.predictions)
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     return 0
 
 

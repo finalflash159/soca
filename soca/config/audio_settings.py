@@ -50,7 +50,9 @@ def save_audio_input_device(device: str | None, path: Path | None = None) -> Non
     temporary_path: Path | None = None
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        descriptor, temporary_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent, text=True)
+        descriptor, temporary_name = tempfile.mkstemp(
+            prefix=f".{path.name}.", dir=path.parent, text=True
+        )
         temporary_path = Path(temporary_name)
         with os.fdopen(descriptor, "w", encoding="utf-8") as output:
             descriptor = None

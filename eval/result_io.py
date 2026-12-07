@@ -96,10 +96,7 @@ def _git_source_state(
             ["git", "ls-files", "--others", "--exclude-standard", "-z"],
             stderr=subprocess.DEVNULL,
         )
-        ignored = {
-            path.as_posix().removeprefix("./")
-            for path in ignored_untracked_paths
-        }
+        ignored = {path.as_posix().removeprefix("./") for path in ignored_untracked_paths}
         untracked_digests: list[bytes] = []
         for raw_path in untracked.split(b"\0"):
             if not raw_path:
@@ -170,8 +167,7 @@ def make_eval_artifact_metadata(
         config=dict(config or {}),
         hardware=_hardware_metadata(),
         ignored_untracked_paths=tuple(
-            path.as_posix().removeprefix("./")
-            for path in ignored_untracked_paths
+            path.as_posix().removeprefix("./") for path in ignored_untracked_paths
         ),
     )
 

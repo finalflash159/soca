@@ -977,8 +977,7 @@ def _launch_ink_ui(
     if node is None or not bundle.exists():
         reason = "Node.js chưa cài" if node is None else "ui/dist chưa build"
         raise click.ClickException(
-            f"Ink UI chưa sẵn sàng ({reason}). Build bằng: cd ui && npm install && "
-            "npm run build"
+            f"Ink UI chưa sẵn sàng ({reason}). Build bằng: cd ui && npm install && npm run build"
         )
     args = [node, str(bundle)]
     if mode:

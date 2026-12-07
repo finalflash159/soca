@@ -58,9 +58,7 @@ def test_arm_measurement_fails_when_audio_drops_or_latency_exceeds_frame(
 ) -> None:
     path = tmp_path / "receipt.json"
     path.write_text(
-        json.dumps(
-            _receipt(dropped_capture_samples=2, processing_latency_p95_ms=40.0)
-        ),
+        json.dumps(_receipt(dropped_capture_samples=2, processing_latency_p95_ms=40.0)),
         encoding="utf-8",
     )
 

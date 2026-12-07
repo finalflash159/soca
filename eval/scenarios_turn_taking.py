@@ -81,7 +81,9 @@ def _ms(n_samples: int) -> float:
     return n_samples / _SR * 1000.0
 
 
-def make_clean(fileid: str, utterance: np.ndarray, trailing_ms: float = _TRAILING_SILENCE_MS) -> TurnScenario:
+def make_clean(
+    fileid: str, utterance: np.ndarray, trailing_ms: float = _TRAILING_SILENCE_MS
+) -> TurnScenario:
     """[utterance][trailing silence]; the turn ends when the utterance ends."""
     utterance = np.asarray(utterance, dtype=np.float32).reshape(-1)
     near = np.concatenate([utterance, _silence(trailing_ms)])

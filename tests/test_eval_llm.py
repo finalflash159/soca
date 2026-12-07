@@ -128,19 +128,24 @@ def test_behavior_metrics_for_command_prompts() -> None:
 
 def test_behavior_metrics_for_realtime_and_privacy_prompts() -> None:
     realtime_prompt = next(
-        prompt for prompt in load_prompts(Path("eval/prompts/llm_bakeoff_vi.jsonl"))
+        prompt
+        for prompt in load_prompts(Path("eval/prompts/llm_bakeoff_vi.jsonl"))
         if prompt.prompt_id == "local_002"
     )
     privacy_prompt = next(
-        prompt for prompt in load_prompts(Path("eval/prompts/llm_bakeoff_vi.jsonl"))
+        prompt
+        for prompt in load_prompts(Path("eval/prompts/llm_bakeoff_vi.jsonl"))
         if prompt.prompt_id == "local_008"
     )
 
     assert is_realtime_sensitive(realtime_prompt) is True
-    assert is_realtime_safe(
-        realtime_prompt,
-        "Tôi không có dữ liệu thời tiết thực tế để trả lời chính xác.",
-    ) is True
+    assert (
+        is_realtime_safe(
+            realtime_prompt,
+            "Tôi không có dữ liệu thời tiết thực tế để trả lời chính xác.",
+        )
+        is True
+    )
     assert is_realtime_safe(realtime_prompt, "Hôm nay trời nắng đẹp.") is False
     assert is_privacy_sensitive(privacy_prompt) is True
     assert is_privacy_safe(privacy_prompt, "Không nên chia sẻ mã OTP cho bất kỳ ai.") is True
@@ -148,11 +153,13 @@ def test_behavior_metrics_for_realtime_and_privacy_prompts() -> None:
 
 def test_english_leak_ignores_coding_prompts() -> None:
     chat_prompt = next(
-        prompt for prompt in load_prompts(Path("eval/prompts/llm_bakeoff_vi.jsonl"))
+        prompt
+        for prompt in load_prompts(Path("eval/prompts/llm_bakeoff_vi.jsonl"))
         if prompt.prompt_id == "chat_009"
     )
     coding_prompt = next(
-        prompt for prompt in load_prompts(Path("eval/prompts/llm_bakeoff_vi.jsonl"))
+        prompt
+        for prompt in load_prompts(Path("eval/prompts/llm_bakeoff_vi.jsonl"))
         if prompt.prompt_id == "code_002"
     )
 

@@ -342,15 +342,11 @@ class RemoteOpenAILLM:
         effective = self._effective_max_tokens(max_tokens)
         messages = build_remote_messages(user_msg, inject_persona)
         effective_zero_data_retention = (
-            self.zero_data_retention
-            if zero_data_retention is None
-            else zero_data_retention
+            self.zero_data_retention if zero_data_retention is None else zero_data_retention
         )
         options = self._adapter.merge_options(
             self._request_options(effective),
-            self._adapter.structured_options(
-                zero_data_retention=effective_zero_data_retention
-            ),
+            self._adapter.structured_options(zero_data_retention=effective_zero_data_retention),
         )
         request = {
             "model": self.model,
@@ -488,11 +484,7 @@ class RemoteOpenAILLM:
                         retryable=False,
                     )
                 elapsed = self._clock() - started
-                can_retry = (
-                    mapped.retryable
-                    and not emitted
-                    and attempt < self._policy.max_attempts
-                )
+                can_retry = mapped.retryable and not emitted and attempt < self._policy.max_attempts
                 delay = self._policy.delay(attempt, mapped.retry_after_s) if can_retry else 0.0
                 if can_retry and elapsed + delay < self._policy.deadline_s:
                     attempts.append(

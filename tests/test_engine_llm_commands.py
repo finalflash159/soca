@@ -323,9 +323,7 @@ def test_key_validation_emits_catalog_and_refreshes_remote_readiness() -> None:
     )
 
     events = capture.events()
-    assert any(
-        item["event"] == "llm_key_status" and item.get("ok") is True for item in events
-    )
+    assert any(item["event"] == "llm_key_status" and item.get("ok") is True for item in events)
     catalog = [item for item in events if item["event"] == "llm_catalog"][-1]
     assert catalog["provider"] == "openrouter"
     assert catalog["loading"] is False

@@ -108,8 +108,10 @@ _STATUS_FAILURE_CODES = {
 def tool_error_code(result: ToolResult) -> str:
     """Return stable telemetry without exposing exception text."""
     raw = result.error.strip().lower()
-    if raw and raw.replace("_", "").isalnum() and all(
-        character.isalnum() or character == "_" for character in raw
+    if (
+        raw
+        and raw.replace("_", "").isalnum()
+        and all(character.isalnum() or character == "_" for character in raw)
     ):
         return raw
     status = result.status

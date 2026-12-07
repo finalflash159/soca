@@ -96,7 +96,9 @@ def test_preview_rejects_unsafe_and_unbounded_locations(tmp_path) -> None:
     assert oversized_range.error_code == "citation_range_too_large"
 
 
-def test_preview_reports_an_unavailable_vault_without_claiming_the_source_is_missing(tmp_path) -> None:
+def test_preview_reports_an_unavailable_vault_without_claiming_the_source_is_missing(
+    tmp_path,
+) -> None:
     preview = preview_vault_citation(
         tmp_path / "missing-vault",
         path="wiki/plan.md",

@@ -8,6 +8,7 @@ keeps the model reusable for both the text and voice paths).
 Numbers come from the real runtime (token counts, TTFT, tok/s, stage latencies,
 TTFA).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -71,9 +72,7 @@ class LLMUsage:
             ttft_ms=self.total_latency_ms + other.ttft_ms,
             total_latency_ms=self.total_latency_ms + other.total_latency_ms,
             tokens_per_second=(
-                total_completion / (total_generation_ms / 1000)
-                if total_generation_ms > 0
-                else 0.0
+                total_completion / (total_generation_ms / 1000) if total_generation_ms > 0 else 0.0
             ),
         )
 

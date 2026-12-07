@@ -25,7 +25,9 @@ def _fake_report() -> dict:
         "results": {
             "raw": cfg_result(0.12, 1.0, 0.0, {"accepted": 100}, {"pure": 1.0, "speech_like": 1.0}),
             "vad_deloop_boh": cfg_result(
-                0.14, 0.03, 0.02,
+                0.14,
+                0.03,
+                0.02,
                 {"no_speech": 80, "low_confidence": 12, "heuristic": 5, "accepted": 3},
                 {"pure": 0.0, "speech_like": 0.15},
             ),

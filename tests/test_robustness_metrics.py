@@ -107,9 +107,7 @@ def test_noise_stage_breakdown_groups_by_stage_in_order() -> None:
 
     assert breakdown == {"no_speech": 2, "low_confidence": 1, "heuristic": 1, "accepted": 1}
     # Keys follow pipeline order, not insertion/count order.
-    assert list(breakdown) == [
-        k for k in STAGE_ORDER if k in breakdown
-    ]
+    assert list(breakdown) == [k for k in STAGE_ORDER if k in breakdown]
 
 
 def test_noise_stage_breakdown_keeps_unknown_reasons() -> None:

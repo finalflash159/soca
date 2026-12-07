@@ -126,9 +126,11 @@ def test_voice_runtime_uses_shared_knowledge_setup(
     )
     monkeypatch.setattr(voice_runtime, "SpeechDetector", lambda: object())
     monkeypatch.setattr(voice_runtime, "_build_voice_asr", lambda *_args, **_kwargs: object())
+
     def fake_engine_factory(settings, secrets, **kwargs):
         del settings, secrets, kwargs
         return object()
+
     monkeypatch.setattr(voice_runtime, "create_tts_engine", lambda *_args, **_kwargs: object())
     monkeypatch.setattr(voice_runtime, "VoicePipeline", lambda *_args, **_kwargs: object())
     monkeypatch.setattr(voice_runtime, "default_repair_catalog", lambda: object())

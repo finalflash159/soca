@@ -242,9 +242,7 @@ def asr_readiness(selection: ASRSelection) -> ComponentReadiness:
         if readiness.state is not QwenReadinessState.PROVISIONED:
             return ComponentReadiness(readiness.state.value, readiness.detail)
         try:
-            calibration = load_strict_confidence_calibration(
-                qwen_calibration_identity(spec)
-            )
+            calibration = load_strict_confidence_calibration(qwen_calibration_identity(spec))
         except ASRCalibrationError as exc:
             return ComponentReadiness("not_ready", str(exc))
         return ComponentReadiness(

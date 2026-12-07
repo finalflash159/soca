@@ -395,8 +395,7 @@ def resolve_eval_llm_settings(args: argparse.Namespace) -> LlmSettings | None:
     if model is not None:
         settings = settings.with_model(model)
     if any(
-        getattr(args, name, None) is not None
-        for name in ("max_tokens", "temperature", "top_p")
+        getattr(args, name, None) is not None for name in ("max_tokens", "temperature", "top_p")
     ):
         settings = settings.with_generation(
             max_tokens=args.max_tokens if args.max_tokens is not None else settings.max_tokens,
@@ -444,7 +443,13 @@ def run_profile_eval(
             llm_settings=eval_llm_settings,
             secret_store=SecretStore(dotenv_path=REPO_ROOT / ".env"),
         )
-    except (FileNotFoundError, TTSRuntimeUnavailableError, ImportError, RuntimeError, ValueError) as exc:
+    except (
+        FileNotFoundError,
+        TTSRuntimeUnavailableError,
+        ImportError,
+        RuntimeError,
+        ValueError,
+    ) as exc:
         return {
             "profile": profile_key,
             "config": runtime_config_to_dict(config),

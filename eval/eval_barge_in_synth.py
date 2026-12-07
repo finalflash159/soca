@@ -98,10 +98,15 @@ def _print_report(report: SynthBargeReport) -> None:
     table = Table(title="P3.1 Tier 1 synth - VN barge-in over real-RIR echo")
     table.add_column("Metric", style="cyan")
     table.add_column("Value", justify="right")
-    table.add_row("echo_only / barge_in / backchannel", f"{report.n_echo_only}/{report.n_barge_in}/{report.n_backchannel}")
+    table.add_row(
+        "echo_only / barge_in / backchannel",
+        f"{report.n_echo_only}/{report.n_barge_in}/{report.n_backchannel}",
+    )
     table.add_row("[red]false-interrupt rate[/red]", f"{report.false_interrupt_rate * 100:.1f}%")
     table.add_row("[green]detection rate[/green]", f"{report.detection_rate * 100:.1f}%")
-    table.add_row("[yellow]backchannel fire rate[/yellow]", f"{report.backchannel_fire_rate * 100:.1f}%")
+    table.add_row(
+        "[yellow]backchannel fire rate[/yellow]", f"{report.backchannel_fire_rate * 100:.1f}%"
+    )
     if report.median_latency_ms is not None:
         table.add_row("median stop-latency ms", f"{report.median_latency_ms:.0f}")
         table.add_row("p90 stop-latency ms", f"{report.p90_latency_ms:.0f}")

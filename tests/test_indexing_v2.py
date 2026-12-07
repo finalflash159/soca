@@ -41,7 +41,9 @@ class FakeModel:
 
     def embed_documents(self, texts: tuple[str, ...]) -> np.ndarray:
         self.document_calls.append(texts)
-        return np.asarray([[float(index + 1), 1.0] for index, _ in enumerate(texts)], dtype=np.float32)
+        return np.asarray(
+            [[float(index + 1), 1.0] for index, _ in enumerate(texts)], dtype=np.float32
+        )
 
     def embed_query(self, text: str) -> np.ndarray:
         del text
@@ -152,7 +154,9 @@ def test_dense_build_is_explicit_and_reuses_vector_after_rename(tmp_path: Path) 
     assert len(model.document_calls) == 1
 
 
-def test_edit_only_embeds_new_input_and_failed_generation_keeps_sparse_usable(tmp_path: Path) -> None:
+def test_edit_only_embeds_new_input_and_failed_generation_keeps_sparse_usable(
+    tmp_path: Path,
+) -> None:
     wiki = tmp_path / "wiki"
     wiki.mkdir()
     note = wiki / "note.md"
@@ -377,9 +381,7 @@ def test_equivalent_rechunk_still_persists_new_chunker_fingerprint(
 
     database = tmp_path / ".index" / "v2" / "index.sqlite3"
     connection = sqlite3.connect(database)
-    stored = connection.execute(
-        "SELECT chunker_fingerprint FROM corpora"
-    ).fetchone()[0]
+    stored = connection.execute("SELECT chunker_fingerprint FROM corpora").fetchone()[0]
     connection.close()
     assert stored == current.value
 
@@ -417,9 +419,7 @@ def test_gc_keeps_active_and_previous_generation_during_rollback_window(
     assert first.dense and second.dense and third.dense
     database = tmp_path / ".index" / "v2" / "index.sqlite3"
     connection = sqlite3.connect(database)
-    connection.execute(
-        "UPDATE dense_generations SET completed_at='2000-01-01T00:00:00+00:00'"
-    )
+    connection.execute("UPDATE dense_generations SET completed_at='2000-01-01T00:00:00+00:00'")
     connection.commit()
     connection.close()
 

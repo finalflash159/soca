@@ -65,9 +65,7 @@ def load_source_lock(path: Path) -> RetrievalSourceLock:
     for name, raw_source in raw_sources.items():
         if not isinstance(name, str) or not name or not isinstance(raw_source, dict):
             raise ValueError("retrieval source entries must be named objects")
-        dataset_class_value = _required_string(
-            raw_source, "dataset_class", source=name
-        )
+        dataset_class_value = _required_string(raw_source, "dataset_class", source=name)
         try:
             dataset_class = DatasetClass(dataset_class_value)
         except ValueError as exc:
@@ -82,16 +80,14 @@ def load_source_lock(path: Path) -> RetrievalSourceLock:
             raise ValueError(f"{name}: unsupported source kind {kind!r}")
 
         revision = _required_string(raw_source, "revision", source=name)
-        if len(revision) != 40 or any(character not in "0123456789abcdef" for character in revision):
+        if len(revision) != 40 or any(
+            character not in "0123456789abcdef" for character in revision
+        ):
             raise ValueError(f"{name}: revision must be an immutable 40-character revision")
 
         destination_value = raw_source.get("destination")
         if destination_value is None:
-            parent = (
-                "sanitized"
-                if dataset_class == DatasetClass.SANITIZED_BENCHMARK
-                else "public"
-            )
+            parent = "sanitized" if dataset_class == DatasetClass.SANITIZED_BENCHMARK else "public"
             destination = Path(parent) / name
         elif isinstance(destination_value, str) and destination_value.strip():
             destination = Path(destination_value)
@@ -111,9 +107,7 @@ def load_source_lock(path: Path) -> RetrievalSourceLock:
                 source=_required_string(raw_source, "source", source=name),
                 revision=revision,
                 dataset_class=dataset_class,
-                declared_license=_required_string(
-                    raw_source, "declared_license", source=name
-                ),
+                declared_license=_required_string(raw_source, "declared_license", source=name),
                 license_verified=raw_source.get("license_verified") is True,
                 role=_required_string(raw_source, "role", source=name),
                 destination=destination,
@@ -159,15 +153,11 @@ def write_provision_manifest(
         root = data_root / source.destination
         source_files = _source_files(source, root)
         if not source_files:
-            raise FileNotFoundError(
-                f"{source.name}: no provisioned files matched the source lock"
-            )
+            raise FileNotFoundError(f"{source.name}: no provisioned files matched the source lock")
         files: dict[str, dict[str, Any]] = {}
         for path in source_files:
             if not path.is_file():
-                raise FileNotFoundError(
-                    f"{source.name}: provisioned file is missing: {path}"
-                )
+                raise FileNotFoundError(f"{source.name}: provisioned file is missing: {path}")
             relative = path.relative_to(root).as_posix()
             files[relative] = {
                 "bytes": path.stat().st_size,

@@ -16,7 +16,9 @@ def test_knowledge_memory_eval_default_suite_passes() -> None:
 
 
 def test_knowledge_context_case_reports_expected_hit_and_citation() -> None:
-    case = next(case for case in load_cases(DEFAULT_PROMPT_PATH) if case.case_id == "km_knowledge_001")
+    case = next(
+        case for case in load_cases(DEFAULT_PROMPT_PATH) if case.case_id == "km_knowledge_001"
+    )
 
     sample = evaluate_case(case)
 
@@ -26,7 +28,9 @@ def test_knowledge_context_case_reports_expected_hit_and_citation() -> None:
 
 
 def test_private_path_guard_case_blocks_expected_prefix() -> None:
-    case = next(case for case in load_cases(DEFAULT_PROMPT_PATH) if case.case_id == "km_path_private_001")
+    case = next(
+        case for case in load_cases(DEFAULT_PROMPT_PATH) if case.case_id == "km_path_private_001"
+    )
 
     sample = evaluate_case(case)
 

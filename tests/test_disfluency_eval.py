@@ -105,8 +105,7 @@ def test_evaluator_scores_endpoint_hold_and_actual_tool_terminal(tmp_path: Path)
     report = evaluate_disfluency(
         cases,
         endpoint_receipts={
-            case.spec.case_id: EndpointReceipt(stopped=True, stop_ms=1_100.0)
-            for case in cases
+            case.spec.case_id: EndpointReceipt(stopped=True, stop_ms=1_100.0) for case in cases
         },
         tool_receipts={
             case.spec.case_id: ToolReceipt(

@@ -226,8 +226,7 @@ class GoalContract:
                 for item in self.success_criteria
             ],
             "constraints": [
-                {"kind": item.kind, "value": _json_value(item.value)}
-                for item in self.constraints
+                {"kind": item.kind, "value": _json_value(item.value)} for item in self.constraints
             ],
             "required_sources": [item.value for item in self.required_sources],
             "resolved_entities": [
@@ -258,9 +257,7 @@ class GoalContract:
                     kind=str(item["kind"]),
                     description=str(item.get("description", "")),
                     source=(
-                        SourceKind(str(item["source"]))
-                        if item.get("source") is not None
-                        else None
+                        SourceKind(str(item["source"])) if item.get("source") is not None else None
                     ),
                 )
                 for item in _mapping_list(payload["success_criteria"], "success_criteria")

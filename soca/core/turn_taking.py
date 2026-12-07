@@ -12,15 +12,17 @@ VAD_FRAME_MS = 32.0
 SPEECH_CONFIRM_FRAMES = 3
 
 # --- partial-caption cadence tuning (duty-cycle) ---
-PARTIAL_MARGIN = 2.0        # interval >= margin * per_call  → duty-cycle <= 1/margin
-PARTIAL_FLOOR_MS = 800      # below this, faster than a human reads a phrase
-PARTIAL_CEIL_MS = 2000      # above this, captions stop being useful
-PARTIAL_DISABLE_MS = 1200   # effective per_call above this -> partials useless -> disable
-PARTIAL_EWMA_UP = 0.5       # slower: widen interval FAST (do not starve CPU)
-PARTIAL_EWMA_DOWN = 0.2     # faster again: tighten interval SLOWLY
+PARTIAL_MARGIN = 2.0  # interval >= margin * per_call  → duty-cycle <= 1/margin
+PARTIAL_FLOOR_MS = 800  # below this, faster than a human reads a phrase
+PARTIAL_CEIL_MS = 2000  # above this, captions stop being useful
+PARTIAL_DISABLE_MS = 1200  # effective per_call above this -> partials useless -> disable
+PARTIAL_EWMA_UP = 0.5  # slower: widen interval FAST (do not starve CPU)
+PARTIAL_EWMA_DOWN = 0.2  # faster again: tighten interval SLOWLY
+
 
 def clamp_interval_ms(value_ms: float) -> int:
     return int(round(max(PARTIAL_FLOOR_MS, min(PARTIAL_CEIL_MS, value_ms))))
+
 
 def partial_interval_from_cost(
     per_call_ms: float, cpu_count: int | None = None
@@ -48,10 +50,10 @@ class IncrementalVadTracker:
     """
 
     def __init__(self, model, *, threshold: float = 0.5) -> None:
-        self._model = model            # Silero VAD (stateful), injected
+        self._model = model  # Silero VAD (stateful), injected
         self.threshold = threshold
         self._residual = np.empty(0, dtype=np.float32)  # <512-sample leftover
-        self._streak = 0               # consecutive speech-frames counter
+        self._streak = 0  # consecutive speech-frames counter
         self.speech_ms = 0.0
         self.silence_run_ms = 0.0
         self.has_speech = False
@@ -76,9 +78,7 @@ class IncrementalVadTracker:
         """Consume one mic block (any length); process complete 512-frames."""
         import torch
 
-        samples = np.concatenate(
-            [self._residual, np.asarray(block, dtype=np.float32).reshape(-1)]
-        )
+        samples = np.concatenate([self._residual, np.asarray(block, dtype=np.float32).reshape(-1)])
         n_frames = len(samples) // VAD_FRAME_SAMPLES
         for i in range(n_frames):
             frame = samples[i * VAD_FRAME_SAMPLES : (i + 1) * VAD_FRAME_SAMPLES]
@@ -128,6 +128,7 @@ class LocalAgreement:
     def reset(self) -> None:
         self._prev = []
         self.committed = []
+
 
 def required_silence_from_p(p_still: float, config) -> float:
     """Dynamic end-of-turn silence: floor + span * P(still speaking).

@@ -84,7 +84,14 @@ def run_text_chat(
             console.print(Text("Bye.", style=st(GOOD)))
             return 0
         if user_text == "/help":
-            console.print(Panel(CHAT_HELP, title=Text("Lệnh chat", style=st(TITLE)), border_style=st(BORDER) or "none", padding=(0, 1)))
+            console.print(
+                Panel(
+                    CHAT_HELP,
+                    title=Text("Lệnh chat", style=st(TITLE)),
+                    border_style=st(BORDER) or "none",
+                    padding=(0, 1),
+                )
+            )
             continue
         if user_text == "/trace":
             show_trace = not show_trace
@@ -120,7 +127,9 @@ def run_text_chat(
                 outcome = bundle.session_memory.cancel_compaction()
             else:
                 outcome = bundle.session_memory.request_compaction()
-            console.print(Text(f"Compaction: {outcome.status} {outcome.detail}".strip(), style=st(WARN)))
+            console.print(
+                Text(f"Compaction: {outcome.status} {outcome.detail}".strip(), style=st(WARN))
+            )
             continue
 
         normalized_text, metadata = normalize_text_turn(user_text)

@@ -75,9 +75,7 @@ class SessionCheckpointStore:
                 and _payload_revision(current) == memory.snapshot.revision
                 and _payload_digest(current) != _payload_digest(memory.to_dict())
             ):
-                raise CheckpointConflictError(
-                    "session checkpoint update must advance revision"
-                )
+                raise CheckpointConflictError("session checkpoint update must advance revision")
             payload = json.dumps(
                 {
                     "schema_version": CHECKPOINT_SCHEMA_VERSION,

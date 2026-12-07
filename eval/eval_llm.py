@@ -256,8 +256,7 @@ def run_model_eval(
 
     warmup = llm.generate("Xin chào", max_tokens=20, temperature=temperature, top_p=top_p)
     console.print(
-        f"[dim]Warm-up TTFT={warmup.ttft_ms:.0f} ms "
-        f"tok/s={warmup.tokens_per_second:.1f}[/dim]"
+        f"[dim]Warm-up TTFT={warmup.ttft_ms:.0f} ms tok/s={warmup.tokens_per_second:.1f}[/dim]"
     )
 
     samples: list[dict[str, Any]] = []
@@ -510,7 +509,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             reports.append(report)
 
     if not reports:
-        console.print("[yellow]No LLM reports were produced; all selected models were skipped.[/yellow]")
+        console.print(
+            "[yellow]No LLM reports were produced; all selected models were skipped.[/yellow]"
+        )
         return 0
 
     timestamp = time.strftime("%Y%m%d_%H%M%S")

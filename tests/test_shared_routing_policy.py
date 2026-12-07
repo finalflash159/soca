@@ -57,7 +57,9 @@ def _router(tmp_path: Path, source: FakeKnowledgeSource | None = None):
         encoding="utf-8",
     )
     router = build_semantic_turn_router(
-        tool_runtime=ToolRuntime([KnowledgeSearchTool(source)]) if source is not None else ToolRuntime([]),
+        tool_runtime=ToolRuntime([KnowledgeSearchTool(source)])
+        if source is not None
+        else ToolRuntime([]),
         config=SemanticRouterConfig(
             enabled=True,
             threshold=0.58,
@@ -96,7 +98,9 @@ def test_chat_and_voice_use_the_same_retrieval_policy(tmp_path: Path) -> None:
     assert chat_result.trace is not None
     assert voice_result.trace is not None
     assert chat_result.trace.disposition == voice_result.trace.disposition == "retrieval_request"
-    assert chat_result.trace.selected_sources == voice_result.trace.selected_sources == ("knowledge",)
+    assert (
+        chat_result.trace.selected_sources == voice_result.trace.selected_sources == ("knowledge",)
+    )
     # Retrieval expands the candidate window before relevance filtering so the
     # user-visible top-k remains stable across chat and voice.
     assert chat_source.search_calls == [(query, 12)]
@@ -150,8 +154,7 @@ def test_router_setup_keeps_semantic_policy_enabled_for_voice(tmp_path: Path) ->
 
 def test_cascade_uses_one_llm_attempt_after_semantic_uncertainty(tmp_path: Path) -> None:
     (tmp_path / "turns.jsonl").write_text(
-        '{"id":"only","query":"một câu chắc chắn khác",'
-        '"route":"smalltalk","sources":[]}\n',
+        '{"id":"only","query":"một câu chắc chắn khác","route":"smalltalk","sources":[]}\n',
         encoding="utf-8",
     )
     router = build_runtime_tool_router(

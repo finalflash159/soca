@@ -45,9 +45,7 @@ def _vault_tokens() -> Counter[str]:
                 # letter-spelling path would measure an unsupported language
                 # rather than a vault defect.
                 if not all(
-                    "LATIN" in unicodedata.name(char, "")
-                    for char in token
-                    if char.isalpha()
+                    "LATIN" in unicodedata.name(char, "") for char in token if char.isalpha()
                 ):
                     continue
                 tokens[token] += 1
@@ -118,7 +116,7 @@ def test_curated_vault_terms_keep_their_reading() -> None:
 
 
 def test_high_frequency_cmu_error_is_overridden() -> None:
-    """"cache" appears 50x in the vault; CMU reads it as "cachet"."""
+    """ "cache" appears 50x in the vault; CMU reads it as "cachet"."""
     assert CMU_OVERRIDE_LEXICON["cache"] == "kæʃ"
 
 

@@ -208,9 +208,7 @@ def benchmark_size(
     rng = np.random.default_rng(seed + size + dimension)
     vectors = normalize(rng.standard_normal((size, dimension), dtype=np.float32))
     queries = normalize(rng.standard_normal((query_count, dimension), dtype=np.float32))
-    oracle = np.stack(
-        [stable_exact_top_k(vectors @ query, limit=k) for query in queries]
-    )
+    oracle = np.stack([stable_exact_top_k(vectors @ query, limit=k) for query in queries])
     result: dict[str, Any] = {
         "size": size,
         "dimension": dimension,
@@ -247,9 +245,7 @@ def benchmark_size(
         try:
             import faiss as faiss_module
         except ImportError as exc:
-            raise RuntimeError(
-                "FAISS backend requested; install/provide faiss-cpu"
-            ) from exc
+            raise RuntimeError("FAISS backend requested; install/provide faiss-cpu") from exc
         faiss = faiss_module
 
     if "faiss-flat" in backends:
@@ -273,9 +269,7 @@ def benchmark_size(
             "latency": latency,
             "recall_at_k": recall_at_k(oracle, matches, k=k),
             "ordered_top_k_match": ordered_top_k_match(oracle, batch_matches),
-            "max_abs_score_error": float(
-                np.max(np.abs(distances - exact_returned_scores))
-            ),
+            "max_abs_score_error": float(np.max(np.abs(distances - exact_returned_scores))),
             "serialized_bytes": serialized_size(
                 lambda path: faiss.write_index(flat, str(path)),
                 suffix=".faiss",
@@ -319,9 +313,7 @@ def benchmark_size(
         try:
             from usearch.index import Index
         except ImportError as exc:
-            raise RuntimeError(
-                "USearch backend requested; install/provide usearch"
-            ) from exc
+            raise RuntimeError("USearch backend requested; install/provide usearch") from exc
         usearch_index = Index(
             ndim=dimension,
             metric="cos",

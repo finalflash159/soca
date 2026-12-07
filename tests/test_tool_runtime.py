@@ -219,9 +219,7 @@ def test_knowledge_read_tool_rejects_invalid_line_ranges(
 ) -> None:
     source = make_vault(tmp_path)
 
-    result = ToolRuntime([KnowledgeReadTool(source)]).call(
-        ToolCall("knowledge.read", arguments)
-    )
+    result = ToolRuntime([KnowledgeReadTool(source)]).call(ToolCall("knowledge.read", arguments))
 
     assert result.status is ToolExecutionStatus.INVALID
     assert result.error == error

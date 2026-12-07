@@ -16,7 +16,9 @@ from soca.memory import MemoryCommands, MemoryProposal, ProposalStore
 def evaluate(root: Path) -> dict[str, str | bool]:
     episode_store = EpisodeStore(root / "episodes")
     now = datetime.now(UTC)
-    episode = MemoryEpisode(str(uuid.uuid4()), now, now, "A bounded episode summary", ("stable fact",))
+    episode = MemoryEpisode(
+        str(uuid.uuid4()), now, now, "A bounded episode summary", ("stable fact",)
+    )
     episode_store.persist(episode)
     proposals = ProposalStore(root / "proposals")
     proposal = MemoryProposal(

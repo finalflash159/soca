@@ -92,7 +92,9 @@ class MemoryContextBuilder:
                     core_memory_text = truncate(core_source.read_core(), self.memory_item_chars)
                 except (OSError, UnicodeError, ValueError) as exc:
                     core_degraded_reason = "core_invalid"
-                    LOGGER.warning("Core memory unavailable (%s); continuing without core", type(exc).__name__)
+                    LOGGER.warning(
+                        "Core memory unavailable (%s); continuing without core", type(exc).__name__
+                    )
                 if core_memory_text:
                     parts.append("Core memory:\n" + core_memory_text)
 
@@ -121,9 +123,7 @@ class MemoryContextBuilder:
                     accepted_hits = tuple(
                         hit
                         for hit in raw_hits
-                        if (
-                            knowledge_hit := _as_knowledge_hit(hit)
-                        ) is not None
+                        if (knowledge_hit := _as_knowledge_hit(hit)) is not None
                         and id(knowledge_hit) in accepted_knowledge_hit_ids
                     )
                 else:
@@ -219,7 +219,9 @@ class MemoryContextBuilder:
             retrieval_state=(
                 "unavailable"
                 if archive_result.degraded_reason == "retrieval_unavailable"
-                else "ready" if accepted_hits or archive_memory_text else "empty"
+                else "ready"
+                if accepted_hits or archive_memory_text
+                else "empty"
             ),
             retrieval_reason=(
                 archive_result.degraded_reason
@@ -250,7 +252,9 @@ def _format_retrieved_hits(hits: tuple[object, ...]) -> str:
         title = str(getattr(document, "title", path))
         line_start = getattr(hit, "line_start", None)
         line_end = getattr(hit, "line_end", None)
-        line = f":{line_start}-{line_end}" if line_start is not None and line_end is not None else ""
+        line = (
+            f":{line_start}-{line_end}" if line_start is not None and line_end is not None else ""
+        )
         parts.append(
             "\n".join(
                 (

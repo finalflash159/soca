@@ -133,11 +133,11 @@ class WorkingMemoryPolicy:
             self.preferred_recent_complete_turns,
             self.manual_compaction_minimum_complete_turns,
         )
-        if any(isinstance(value, bool) or not isinstance(value, int) or value < 1 for value in positive):
-            raise ValueError("working memory policy values must be positive integers")
-        if not (
-            self.target_tokens < self.high_watermark_tokens <= self.hard_limit_tokens
+        if any(
+            isinstance(value, bool) or not isinstance(value, int) or value < 1 for value in positive
         ):
+            raise ValueError("working memory policy values must be positive integers")
+        if not (self.target_tokens < self.high_watermark_tokens <= self.hard_limit_tokens):
             raise ValueError("working memory watermarks must be target < high <= hard")
         if self.summary_budget_tokens > SUMMARY_CONTENT_BUDGET_TOKENS:
             raise ValueError("summary_budget_tokens exceeds the global summary budget")

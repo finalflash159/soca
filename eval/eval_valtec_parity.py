@@ -136,7 +136,9 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     args.audio_dir.mkdir(parents=True, exist_ok=True)
-    sf.write(args.audio_dir / f"{args.voice}_torch.wav", torch_result.audio, torch_result.sample_rate)
+    sf.write(
+        args.audio_dir / f"{args.voice}_torch.wav", torch_result.audio, torch_result.sample_rate
+    )
     sf.write(args.audio_dir / f"{args.voice}_onnx.wav", onnx_result.audio, onnx_result.sample_rate)
     if not metrics.sample_rate_match or not 0.95 <= metrics.duration_ratio <= 1.05:
         return 2

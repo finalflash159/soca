@@ -51,8 +51,12 @@ def test_metrics_flag_cut_in_and_over_wait() -> None:
         TurnOutcome(SCENARIO_CLEAN, "fixed", True, stop_ms=1700, true_end_ms=1000),
         TurnOutcome(SCENARIO_CLEAN, "p_based", True, stop_ms=2000, true_end_ms=1000),
         # mid_pause @ [1000,1800]: eager stops at 1700 (inside → cut-in); patient at 3500
-        TurnOutcome(SCENARIO_MID_PAUSE, "fixed", True, stop_ms=1700, true_end_ms=2800, pause_end_ms=1800),
-        TurnOutcome(SCENARIO_MID_PAUSE, "p_based", True, stop_ms=3500, true_end_ms=2800, pause_end_ms=1800),
+        TurnOutcome(
+            SCENARIO_MID_PAUSE, "fixed", True, stop_ms=1700, true_end_ms=2800, pause_end_ms=1800
+        ),
+        TurnOutcome(
+            SCENARIO_MID_PAUSE, "p_based", True, stop_ms=3500, true_end_ms=2800, pause_end_ms=1800
+        ),
     ]
     report = turn_taking_report(outcomes)
 

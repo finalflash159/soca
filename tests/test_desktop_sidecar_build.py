@@ -46,7 +46,9 @@ def test_build_sidecar_uses_one_directory_runtime_and_explicit_dependency_closur
     monkeypatch.setattr(builder.subprocess, "run", fake_run)
     destination = builder.build_sidecar(tmp_path / "resources")
 
-    assert destination.name == f"{builder.SIDECAR_BASENAME}{'.exe' if builder.os.name == 'nt' else ''}"
+    assert (
+        destination.name == f"{builder.SIDECAR_BASENAME}{'.exe' if builder.os.name == 'nt' else ''}"
+    )
     assert destination.parent.name == builder.SIDECAR_BASENAME
     assert destination.read_bytes() == b"frozen-engine"
     pyinstaller = commands[0]
@@ -122,9 +124,7 @@ def test_linux_cuda_runtime_is_copied_from_its_distribution(monkeypatch, tmp_pat
     assert (runtime / "_internal" / "libcudart.so.13").read_bytes() == b"cuda"
 
 
-def test_linux_torchaudio_links_resolve_torch_shared_libraries(
-    monkeypatch, tmp_path: Path
-) -> None:
+def test_linux_torchaudio_links_resolve_torch_shared_libraries(monkeypatch, tmp_path: Path) -> None:
     builder = _builder_module()
     monkeypatch.setattr(builder.sys, "platform", "linux")
     internal = tmp_path / "_internal"

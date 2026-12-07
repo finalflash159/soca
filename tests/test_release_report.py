@@ -83,7 +83,9 @@ def test_passing_gate_without_evidence_is_rejected(tmp_path: Path) -> None:
 
 def test_release_report_marks_staged_and_untracked_files_dirty(tmp_path: Path) -> None:
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
-    subprocess.run(["git", "-C", str(tmp_path), "config", "user.email", "test@example.com"], check=True)
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "config", "user.email", "test@example.com"], check=True
+    )
     subprocess.run(["git", "-C", str(tmp_path), "config", "user.name", "Test"], check=True)
     tracked = tmp_path / "tracked.txt"
     tracked.write_text("initial\n", encoding="utf-8")

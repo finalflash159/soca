@@ -101,26 +101,19 @@ def analyze_reports(
             measurements = result.get("measurements")
             if not isinstance(measurements, list) or not measurements:
                 continue
-            by_dataset.setdefault(str(result["dataset"]), {})[
-                str(result["candidate"])
-            ] = result
+            by_dataset.setdefault(str(result["dataset"]), {})[str(result["candidate"])] = result
 
     comparisons: list[dict[str, Any]] = []
     for dataset, candidates in sorted(by_dataset.items()):
         baseline_result = candidates.get(baseline)
         if baseline_result is None:
             continue
-        baseline_rows = {
-            str(item["query_id"]): item
-            for item in baseline_result["measurements"]
-        }
+        baseline_rows = {str(item["query_id"]): item for item in baseline_result["measurements"]}
         dataset_results: list[dict[str, Any]] = []
         for candidate, result in sorted(candidates.items()):
             if candidate == baseline:
                 continue
-            candidate_rows = {
-                str(item["query_id"]): item for item in result["measurements"]
-            }
+            candidate_rows = {str(item["query_id"]): item for item in result["measurements"]}
             common = tuple(sorted(set(baseline_rows) & set(candidate_rows)))
             if not common:
                 continue
@@ -153,10 +146,7 @@ def analyze_reports(
 
         for metric in METRIC_FIELDS:
             adjusted = holm_adjust(
-                {
-                    item["candidate"]: item["metrics"][metric]["p_value"]
-                    for item in dataset_results
-                }
+                {item["candidate"]: item["metrics"][metric]["p_value"] for item in dataset_results}
             )
             for item in dataset_results:
                 metric_result = item["metrics"][metric]
@@ -192,10 +182,7 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=20_260_729)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    reports = tuple(
-        json.loads(path.read_text(encoding="utf-8"))
-        for path in args.report
-    )
+    reports = tuple(json.loads(path.read_text(encoding="utf-8")) for path in args.report)
     analysis = analyze_reports(
         reports,
         baseline=args.baseline,

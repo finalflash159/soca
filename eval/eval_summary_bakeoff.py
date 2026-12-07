@@ -117,9 +117,7 @@ def _concept_assessment(
         if not matched:
             missed.append({"field": field, "anchors": list(fact.get("anchors", ()))})
     scores = {
-        field: sum(matches) / len(matches)
-        for field, matches in sorted(by_field.items())
-        if matches
+        field: sum(matches) / len(matches) for field, matches in sorted(by_field.items()) if matches
     }
     all_matches = [match for matches in by_field.values() for match in matches]
     return {
@@ -256,9 +254,7 @@ def _evaluate_row(
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
     rows = [
-        json.loads(line)
-        for line in args.dataset.read_text(encoding="utf-8").splitlines()
-        if line
+        json.loads(line) for line in args.dataset.read_text(encoding="utf-8").splitlines() if line
     ]
     if args.per_family_limit:
         selected: list[dict[str, Any]] = []
@@ -352,7 +348,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 else None
             ),
             "forbidden_surface_match_rate": (
-                sum(bool(record["forbidden_surface_matches"]) for record in family_ok) / len(family_ok)
+                sum(bool(record["forbidden_surface_matches"]) for record in family_ok)
+                / len(family_ok)
                 if family_ok
                 else 0.0
             ),
@@ -441,7 +438,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 else None
             ),
             "cold_worker_stopped_rate": (
-                sum(bool(value.get("worker_stopped")) for value in cold_payloads) / len(cold_payloads)
+                sum(bool(value.get("worker_stopped")) for value in cold_payloads)
+                / len(cold_payloads)
                 if cold_payloads
                 else None
             ),

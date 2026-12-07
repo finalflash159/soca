@@ -230,27 +230,40 @@ def _wilson(successes: int, total: int, *, z: float = 1.959963984540054) -> dict
     }
 
 
-def _score_tools(rows: tuple[dict[str, Any], ...], predictions: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def _score_tools(
+    rows: tuple[dict[str, Any], ...], predictions: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
     pairs = [(row, predictions[row["id"]]) for row in rows if row["id"] in predictions]
     direct = [(row, prediction) for row, prediction in pairs if row["disposition"] == "direct_tool"]
     exact = sum(prediction.get("tool") == row.get("tool") for row, prediction in direct)
-    unsupported_rows = [(row, prediction) for row, prediction in pairs if row["disposition"] == "out_of_scope"]
-    unsupported = sum(prediction.get("tool") not in {None, "", "none"} for _, prediction in unsupported_rows)
+    unsupported_rows = [
+        (row, prediction) for row, prediction in pairs if row["disposition"] == "out_of_scope"
+    ]
+    unsupported = sum(
+        prediction.get("tool") not in {None, "", "none"} for _, prediction in unsupported_rows
+    )
     return {
         "direct_tool_exact": _wilson(exact, len(direct)),
         "unsupported_to_real_tool": _wilson(unsupported, len(unsupported_rows)),
     }
 
 
-def _score_families(rows: tuple[dict[str, Any], ...], predictions: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def _score_families(
+    rows: tuple[dict[str, Any], ...], predictions: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
     grouped: dict[str, list[tuple[dict[str, Any], dict[str, Any]]]] = defaultdict(list)
     for row in rows:
         if row["id"] in predictions:
             grouped[str(row["family"])].append((row, predictions[row["id"]]))
     result: dict[str, Any] = {}
     for family, pairs in sorted(grouped.items()):
-        disposition_matches = sum(row["disposition"] == prediction.get("disposition") for row, prediction in pairs)
-        source_matches = sum(set(row.get("sources", [])) == set(prediction.get("sources", [])) for row, prediction in pairs)
+        disposition_matches = sum(
+            row["disposition"] == prediction.get("disposition") for row, prediction in pairs
+        )
+        source_matches = sum(
+            set(row.get("sources", [])) == set(prediction.get("sources", []))
+            for row, prediction in pairs
+        )
         result[family] = {
             "count": len(pairs),
             "disposition_accuracy": disposition_matches / len(pairs),
@@ -259,15 +272,26 @@ def _score_families(rows: tuple[dict[str, Any], ...], predictions: dict[str, dic
     return result
 
 
-def _score_splits(rows: tuple[dict[str, Any], ...], predictions: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def _score_splits(
+    rows: tuple[dict[str, Any], ...], predictions: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for split in ("train", "validation", "test"):
         subset = tuple(row for row in rows if row["split"] == split)
         pairs = [(row, predictions[row["id"]]) for row in subset if row["id"] in predictions]
-        disposition_matches = sum(row["disposition"] == prediction.get("disposition") for row, prediction in pairs)
-        source_matches = sum(set(row.get("sources", [])) == set(prediction.get("sources", [])) for row, prediction in pairs)
-        out_of_scope = [(row, prediction) for row, prediction in pairs if row["disposition"] == "out_of_scope"]
-        unsupported = sum(prediction.get("tool") not in {None, "", "none"} for _, prediction in out_of_scope)
+        disposition_matches = sum(
+            row["disposition"] == prediction.get("disposition") for row, prediction in pairs
+        )
+        source_matches = sum(
+            set(row.get("sources", [])) == set(prediction.get("sources", []))
+            for row, prediction in pairs
+        )
+        out_of_scope = [
+            (row, prediction) for row, prediction in pairs if row["disposition"] == "out_of_scope"
+        ]
+        unsupported = sum(
+            prediction.get("tool") not in {None, "", "none"} for _, prediction in out_of_scope
+        )
         result[split] = {
             "case_count": len(subset),
             "scored_count": len(pairs),
@@ -319,7 +343,11 @@ def evaluate(dataset: Path, predictions: Path, *, examples: Path | None = None) 
                 for source in ("knowledge", "memory")
             },
             "latency_ms": _distribution(
-                [float(prediction["latency_ms"]) for prediction in captured.values() if "latency_ms" in prediction]
+                [
+                    float(prediction["latency_ms"])
+                    for prediction in captured.values()
+                    if "latency_ms" in prediction
+                ]
             ),
         }
     )
@@ -350,7 +378,9 @@ def main() -> int:
         else evaluate(args.dataset, args.predictions, examples=args.examples)
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     return 0
 
 

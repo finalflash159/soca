@@ -25,6 +25,7 @@ from random import Random
 _CATALOG_PATH = Path(__file__).with_name("repair_prompts.vi.toml")
 _NO_REPLY_SLOTS = ("no_reply_1", "no_reply_2", "no_reply_3")
 
+
 class RepairKind(Enum):
     NO_INPUT = "no_input"
     UNCERTAIN_INPUT = "uncertain_input"
@@ -109,9 +110,7 @@ class RepairCatalog:
         key = f"{kind.value}.{slot}"
         repair_slot = self._slots.get(key)
         if repair_slot is None or not repair_slot.variants:
-            raise LookupError(
-                f"repair catalog is missing a non-empty slot: {key}"
-            )
+            raise LookupError(f"repair catalog is missing a non-empty slot: {key}")
 
         indexed = list(enumerate(repair_slot.variants))
         fresh = [(i, v) for i, v in indexed if f"{key}#{i}" not in recent]

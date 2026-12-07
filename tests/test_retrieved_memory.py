@@ -22,7 +22,9 @@ class FakeSource:
         return self.hits[:limit]
 
     def read(self, path: str) -> KnowledgeDocument:
-        return self.hits[0].document if path == self.hits[0].document.path else self.hits[1].document
+        return (
+            self.hits[0].document if path == self.hits[0].document.path else self.hits[1].document
+        )
 
     def close(self) -> None:
         self.closed = True
@@ -31,14 +33,17 @@ class FakeSource:
 def test_retrieved_memory_returns_ranked_marked_context(tmp_path: Path) -> None:
     root = tmp_path / "vault"
     (root / "memory").mkdir(parents=True)
-    (root / "memory" / "core.json").write_text(
-        '{"schema_version":1,"items":[]}', encoding="utf-8"
-    )
+    (root / "memory" / "core.json").write_text('{"schema_version":1,"items":[]}', encoding="utf-8")
     docs = [
         KnowledgeDocument("a", "memory/a.md", "A", "# A\nTTS choice"),
         KnowledgeDocument("b", "memory/b.md", "B", "# B\nDistractor"),
     ]
-    source = FakeSource([KnowledgeHit(docs[0], 2.0, "TTS choice", 1, 2), KnowledgeHit(docs[1], 1.0, "Distractor", 1, 2)])
+    source = FakeSource(
+        [
+            KnowledgeHit(docs[0], 2.0, "TTS choice", 1, 2),
+            KnowledgeHit(docs[1], 1.0, "Distractor", 1, 2),
+        ]
+    )
     memory = RetrievedMemory(
         source,
         CoreMemoryStore(root),
@@ -53,9 +58,7 @@ def test_retrieved_memory_returns_ranked_marked_context(tmp_path: Path) -> None:
 def test_retrieved_memory_gates_before_memory_top_k_rerank(tmp_path: Path) -> None:
     root = tmp_path / "vault"
     (root / "memory").mkdir(parents=True)
-    (root / "memory" / "core.json").write_text(
-        '{"schema_version":1,"items":[]}', encoding="utf-8"
-    )
+    (root / "memory" / "core.json").write_text('{"schema_version":1,"items":[]}', encoding="utf-8")
     low = KnowledgeDocument("low", "memory/low.md", "Low", "TTS low confidence")
     high = KnowledgeDocument("high", "memory/high.md", "High", "TTS selected")
     source = FakeSource(
@@ -92,9 +95,7 @@ def test_retrieved_memory_gates_before_memory_top_k_rerank(tmp_path: Path) -> No
 def test_retrieved_memory_closes_owned_index_source(tmp_path: Path) -> None:
     root = tmp_path / "vault"
     (root / "memory").mkdir(parents=True)
-    (root / "memory" / "core.json").write_text(
-        '{"schema_version":1,"items":[]}', encoding="utf-8"
-    )
+    (root / "memory" / "core.json").write_text('{"schema_version":1,"items":[]}', encoding="utf-8")
     document = KnowledgeDocument("memory", "memory/note.md", "Note", "TTS choice")
     source = FakeSource([KnowledgeHit(document, 1.0, document.text, 1, 1)])
     memory = RetrievedMemory(source, CoreMemoryStore(root))

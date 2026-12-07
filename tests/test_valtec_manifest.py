@@ -30,9 +30,13 @@ def _raw_report(*, int8_speedup: float = 10.0, int8_quality: bool = True) -> dic
 
 def _write_runtime_files(root: Path) -> tuple[Path, Path]:
     for relative in (
-        "fp32/text_encoder.onnx", "fp32/duration_predictor.onnx",
-        "fp32/flow.onnx", "fp32/decoder.onnx",
-        "int8/text_encoder.onnx", "int8/duration_predictor.onnx", "int8/flow.onnx",
+        "fp32/text_encoder.onnx",
+        "fp32/duration_predictor.onnx",
+        "fp32/flow.onnx",
+        "fp32/decoder.onnx",
+        "int8/text_encoder.onnx",
+        "int8/duration_predictor.onnx",
+        "int8/flow.onnx",
     ):
         path = root / relative
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -80,25 +84,32 @@ def _variants(selected: str) -> dict:
 
 
 def test_acceptance_selects_int8_only_after_speed_and_quality_gate():
-    assert build_acceptance(
-        _raw_report(int8_speedup=19.9), listening_reviewer="alice", license_reviewer="bob"
-    )["selected_variant"] == "fp32"
-    assert build_acceptance(
-        _raw_report(int8_speedup=20.0), listening_reviewer="alice", license_reviewer="bob"
-    )["selected_variant"] == "int8"
-    assert build_acceptance(
-        _raw_report(int8_speedup=30.0, int8_quality=False),
-        listening_reviewer="alice",
-        license_reviewer="bob",
-    )["selected_variant"] == "fp32"
+    assert (
+        build_acceptance(
+            _raw_report(int8_speedup=19.9), listening_reviewer="alice", license_reviewer="bob"
+        )["selected_variant"]
+        == "fp32"
+    )
+    assert (
+        build_acceptance(
+            _raw_report(int8_speedup=20.0), listening_reviewer="alice", license_reviewer="bob"
+        )["selected_variant"]
+        == "int8"
+    )
+    assert (
+        build_acceptance(
+            _raw_report(int8_speedup=30.0, int8_quality=False),
+            listening_reviewer="alice",
+            license_reviewer="bob",
+        )["selected_variant"]
+        == "fp32"
+    )
 
 
 def test_load_acceptance_resolves_relative_raw_report_and_checks_checksum(tmp_path):
     raw_path = tmp_path / "raw.json"
     raw_path.write_text(json.dumps(_raw_report()), encoding="utf-8")
-    payload = build_acceptance(
-        _raw_report(), listening_reviewer="alice", license_reviewer="bob"
-    )
+    payload = build_acceptance(_raw_report(), listening_reviewer="alice", license_reviewer="bob")
     payload.update(raw_report="raw.json", raw_report_sha256=sha256_file(raw_path))
     acceptance_path = tmp_path / "acceptance.json"
     acceptance_path.write_text(json.dumps(payload), encoding="utf-8")

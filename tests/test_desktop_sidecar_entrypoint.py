@@ -58,7 +58,9 @@ def test_run_dispatches_frozen_multiprocessing_before_the_engine(monkeypatch) ->
     entrypoint = _entrypoint()
     calls: list[str] = []
 
-    monkeypatch.setattr(entrypoint.multiprocessing, "freeze_support", lambda: calls.append("freeze"))
+    monkeypatch.setattr(
+        entrypoint.multiprocessing, "freeze_support", lambda: calls.append("freeze")
+    )
     monkeypatch.setattr(entrypoint, "main", lambda: calls.append("main") or 0)
 
     assert entrypoint.run() == 0

@@ -7,7 +7,11 @@ PROMPTS = Path(__file__).resolve().parents[1] / "eval" / "prompts"
 
 
 def _rows(name: str) -> list[dict[str, object]]:
-    return [json.loads(line) for line in (PROMPTS / name).read_text(encoding="utf-8").splitlines() if line]
+    return [
+        json.loads(line)
+        for line in (PROMPTS / name).read_text(encoding="utf-8").splitlines()
+        if line
+    ]
 
 
 def test_summary_session_fixture_has_200_family_split_records() -> None:

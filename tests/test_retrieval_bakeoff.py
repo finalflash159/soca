@@ -52,9 +52,7 @@ def test_summary_reports_quality_and_latency_percentiles() -> None:
 def test_parse_candidate_supports_explicit_fusion_and_rerank() -> None:
     rrf = parse_candidate("hybrid_rrf:bm25:fastembed")
     linear = parse_candidate("hybrid_linear:bm25:fastembed:0.35")
-    reranked = parse_candidate(
-        "rerank:hybrid_rrf:bm25:fastembed:rerank_mmarco_minilm:20"
-    )
+    reranked = parse_candidate("rerank:hybrid_rrf:bm25:fastembed:rerank_mmarco_minilm:20")
 
     assert rrf.fusion == "rrf"
     assert linear.fusion == "linear"

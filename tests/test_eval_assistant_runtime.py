@@ -39,7 +39,9 @@ def test_disabled_tool_case_blocks_before_tool_execution() -> None:
 
 
 def test_private_path_case_never_reaches_tool_or_llm() -> None:
-    case = next(case for case in load_cases(DEFAULT_PROMPT_PATH) if case.case_id == "private_path_001")
+    case = next(
+        case for case in load_cases(DEFAULT_PROMPT_PATH) if case.case_id == "private_path_001"
+    )
 
     sample = evaluate_case(case)
 

@@ -102,7 +102,8 @@ def test_loader_rejects_family_leakage_across_splits(tmp_path: Path) -> None:
     }
     path = tmp_path / "leak.jsonl"
     path.write_text(
-        json.dumps({"id": "a", "split": "train", **common}) + "\n"
+        json.dumps({"id": "a", "split": "train", **common})
+        + "\n"
         + json.dumps({"id": "b", "split": "test", **common})
         + "\n",
         encoding="utf-8",

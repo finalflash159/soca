@@ -61,7 +61,9 @@ class _SyntheticMemory:
 
 class _SyntheticSession:
     def render(self) -> str:
-        return "Recent conversation:\nUser: đang kiểm tra memory policy\nAssistant: tiếp tục kiểm tra."
+        return (
+            "Recent conversation:\nUser: đang kiểm tra memory policy\nAssistant: tiếp tục kiểm tra."
+        )
 
 
 def load_cases(path: Path) -> tuple[dict[str, Any], ...]:
@@ -135,7 +137,13 @@ def run(dataset: Path, output: Path) -> dict[str, Any]:
     expected_archive = sum(row["archive_query"] for row in rows)
     actual_archive = source.archive_reads
     injected = [record for record in records if record["archive_hit_count"] > 0]
-    precise = sum(record["id"] in {row["id"] for row in archive_cases if not str(row["expected_policy"]).endswith("_empty")} for record in injected)
+    precise = sum(
+        record["id"]
+        in {
+            row["id"] for row in archive_cases if not str(row["expected_policy"]).endswith("_empty")
+        }
+        for record in injected
+    )
     result = {
         "dataset": str(dataset),
         "case_count": len(rows),
@@ -172,7 +180,9 @@ def run(dataset: Path, output: Path) -> dict[str, Any]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Measure core/working/archive memory access policy.")
+    parser = argparse.ArgumentParser(
+        description="Measure core/working/archive memory access policy."
+    )
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()

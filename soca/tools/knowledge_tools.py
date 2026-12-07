@@ -124,14 +124,10 @@ class KnowledgeInspectTool:
         frontier = set(selected_paths)
         for _ in range(depth):
             connected = {
-                relation.target
-                for relation in snapshot.relations
-                if relation.source in frontier
+                relation.target for relation in snapshot.relations if relation.source in frontier
             }
             connected.update(
-                relation.source
-                for relation in snapshot.relations
-                if relation.target in frontier
+                relation.source for relation in snapshot.relations if relation.target in frontier
             )
             frontier = connected - selected_paths
             selected_paths.update(connected)
@@ -141,6 +137,7 @@ class KnowledgeInspectTool:
             document for document in snapshot.documents if document.path in selected_paths
         )
         documents = expanded[:limit]
+
         def build_payload(
             selected_documents: tuple[Any, ...],
             *,
@@ -499,16 +496,8 @@ class KnowledgeReadTool:
         range_complete = actual_end == requested_end and not line_truncated
         document_complete = actual_end == total_lines and not line_truncated
         complete = range_complete and (explicit_end or document_complete)
-        next_start_line = (
-            None
-            if complete
-            else actual_end
-            if line_truncated
-            else actual_end + 1
-        )
-        header = (
-            f"# {display_title}\n\nLines {start_line}-{actual_end} of {total_lines}:\n"
-        )
+        next_start_line = None if complete else actual_end if line_truncated else actual_end + 1
+        header = f"# {display_title}\n\nLines {start_line}-{actual_end} of {total_lines}:\n"
         content = header + "\n".join(selected)
 
         return ToolResult(

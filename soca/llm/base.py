@@ -28,8 +28,7 @@ class LLMEngine(Protocol):
         temperature: float = 0.7,
         top_p: float = 0.95,
         inject_persona: bool = True,
-    ) -> LLMResult:
-        ...
+    ) -> LLMResult: ...
 
     def generate_stream(
         self,
@@ -38,8 +37,7 @@ class LLMEngine(Protocol):
         temperature: float = 0.7,
         top_p: float = 0.95,
         inject_persona: bool = True,
-    ) -> Iterator[str]:
-        ...
+    ) -> Iterator[str]: ...
 
 
 @runtime_checkable
@@ -55,5 +53,4 @@ class StructuredLLMEngine(Protocol):
         top_p: float = 1.0,
         inject_persona: bool = False,
         zero_data_retention: bool | None = None,
-    ) -> LLMResult:
-        ...
+    ) -> LLMResult: ...

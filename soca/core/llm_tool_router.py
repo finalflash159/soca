@@ -157,8 +157,7 @@ def _build_evidence_completion_prompt(
     retrieval_catalog = tuple(
         item
         for item in catalog
-        if item.get("name")
-        in {"knowledge.inspect", "knowledge.search", "knowledge.read"}
+        if item.get("name") in {"knowledge.inspect", "knowledge.search", "knowledge.read"}
     )
     return "\n".join(
         (
@@ -348,10 +347,7 @@ class LLMToolRouter:
         structured: bool = True,
     ) -> Any | EvidenceCompletionDecision:
         try:
-            if (
-                structured
-                and self._config.response_mode == "json_schema"
-            ):
+            if structured and self._config.response_mode == "json_schema":
                 if not isinstance(self._llm, StructuredLLMEngine):
                     return EvidenceCompletionDecision(
                         status="insufficient",

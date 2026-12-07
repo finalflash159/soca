@@ -83,13 +83,7 @@ def test_manifest_loader_hashes_text_and_audio(tmp_path: Path) -> None:
     wav.write_bytes(b"RIFF-fixture")
     manifest = tmp_path / "manifest.json"
     manifest.write_text(
-        json.dumps(
-            {
-                "records": [
-                    {"item_id": "x", "text_in": "Xin chào", "wav_path": str(wav)}
-                ]
-            }
-        ),
+        json.dumps({"records": [{"item_id": "x", "text_in": "Xin chào", "wav_path": str(wav)}]}),
         encoding="utf-8",
     )
 

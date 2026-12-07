@@ -136,9 +136,7 @@ class IndexCatalog:
             ).fetchone()
         finally:
             connection.close()
-        force_rechunk = (
-            row is not None and row["chunker_fingerprint"] != resolved_chunker.value
-        )
+        force_rechunk = row is not None and row["chunker_fingerprint"] != resolved_chunker.value
         report: ScanReport = scan_vault(
             reader,
             previous=previous,
@@ -421,14 +419,20 @@ class IndexCatalog:
         identity = spec.corpus_identity
         connection = self._connect()
         try:
-            corpus = connection.execute("SELECT * FROM corpora WHERE id = ?", (identity.value,)).fetchone()
+            corpus = connection.execute(
+                "SELECT * FROM corpora WHERE id = ?", (identity.value,)
+            ).fetchone()
             if corpus is None:
                 return IndexStatus(
                     corpus_id=identity.value,
                     corpus_kind=identity.kind,
                     vault_path=identity.vault_path,
                     sparse_state=SparseState.ABSENT,
-                    dense_state=(DenseState.MODEL_MISSING if embedding_fingerprint is None else DenseState.ABSENT),
+                    dense_state=(
+                        DenseState.MODEL_MISSING
+                        if embedding_fingerprint is None
+                        else DenseState.ABSENT
+                    ),
                     revision=0,
                     content_digest=None,
                     documents=0,
@@ -463,7 +467,11 @@ class IndexCatalog:
                     ).fetchone()
             if dense is None:
                 dense_state = DenseState.ABSENT
-            elif dense["state"] == "READY" and dense["source_revision"] == corpus["current_revision"] and dense["source_digest"] == corpus["content_digest"]:
+            elif (
+                dense["state"] == "READY"
+                and dense["source_revision"] == corpus["current_revision"]
+                and dense["source_digest"] == corpus["content_digest"]
+            ):
                 dense_state = DenseState.READY
             elif dense["state"] == "BUILDING":
                 dense_state = DenseState.BUILDING
@@ -756,7 +764,9 @@ class IndexCatalog:
                 "SELECT row_index, chunk_id, embedding_input_hash FROM dense_generation_rows WHERE generation_id=? ORDER BY row_index",
                 (generation_id,),
             ).fetchall()
-            return tuple((row["row_index"], row["chunk_id"], row["embedding_input_hash"]) for row in rows)
+            return tuple(
+                (row["row_index"], row["chunk_id"], row["embedding_input_hash"]) for row in rows
+            )
         finally:
             connection.close()
 
@@ -795,7 +805,9 @@ class IndexCatalog:
             problems = [str(row[0]) for row in errors if row[0] != "ok"]
             foreign_keys = connection.execute("PRAGMA foreign_key_check").fetchall()
             problems.extend(f"foreign_key:{row[0]}:{row[1]}" for row in foreign_keys)
-            corpus = connection.execute("SELECT id FROM corpora WHERE id=?", (identity.value,)).fetchone()
+            corpus = connection.execute(
+                "SELECT id FROM corpora WHERE id=?", (identity.value,)
+            ).fetchone()
             if corpus is None:
                 return tuple(problems)
             if stat.S_IMODE(self.db_path.stat().st_mode) != 0o600:
@@ -842,9 +854,14 @@ class IndexCatalog:
                     problems.append(f"generation_rows_mismatch:{row['id']}")
                 try:
                     vectors = np.load(path, allow_pickle=False, mmap_mode="r")
-                    if vectors.dtype != np.float32 or vectors.shape != (row["row_count"], row["dimension"]):
+                    if vectors.dtype != np.float32 or vectors.shape != (
+                        row["row_count"],
+                        row["dimension"],
+                    ):
                         problems.append(f"generation_shape_mismatch:{row['id']}")
-                    elif not np.isfinite(vectors).all() or np.any(np.linalg.norm(vectors, axis=1) <= 1e-12):
+                    elif not np.isfinite(vectors).all() or np.any(
+                        np.linalg.norm(vectors, axis=1) <= 1e-12
+                    ):
                         problems.append(f"generation_vector_invalid:{row['id']}")
                 except (OSError, ValueError, EOFError):
                     problems.append(f"generation_unreadable:{row['id']}")
@@ -1022,9 +1039,7 @@ class IndexCatalog:
                 )
             ]
             return {
-                "status": self.status(
-                    spec, embedding_fingerprint=embedding_fingerprint
-                ).as_dict(),
+                "status": self.status(spec, embedding_fingerprint=embedding_fingerprint).as_dict(),
                 "pointers": pointers,
                 "generations": generations,
                 "jobs": jobs,

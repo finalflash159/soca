@@ -237,14 +237,10 @@ class KnowledgeCatalogSnapshot:
 
         candidates: list[tuple[str, int | None, dict[str, object]]] = []
         candidates.extend(
-            ("relations", None, item)
-            for item in raw_relations
-            if isinstance(item, dict)
+            ("relations", None, item) for item in raw_relations if isinstance(item, dict)
         )
         candidates.extend(
-            ("unresolved_links", None, item)
-            for item in raw_unresolved
-            if isinstance(item, dict)
+            ("unresolved_links", None, item) for item in raw_unresolved if isinstance(item, dict)
         )
         for document_index, document in enumerate(raw_documents):
             if not isinstance(document, dict):
@@ -417,10 +413,7 @@ class KnowledgeCatalog:
 
 
 def build_catalog_snapshot(index: VaultIndex, *, revision: int) -> KnowledgeCatalogSnapshot:
-    parsed = {
-        document.path: _parse_document(document.text)
-        for document in index.documents
-    }
+    parsed = {document.path: _parse_document(document.text) for document in index.documents}
     documents = tuple(
         CatalogDocument(
             path=document.path,
@@ -476,8 +469,7 @@ def _parse_document(
                     links.append((href, "markdown_link"))
             elif child.type == "text":
                 links.extend(
-                    (match.group(1), "wikilink")
-                    for match in _WIKILINK_RE.finditer(child.content)
+                    (match.group(1), "wikilink") for match in _WIKILINK_RE.finditer(child.content)
                 )
     return tuple(headings), tuple(links)
 
@@ -490,9 +482,7 @@ def _heading_from_tokens(tokens: list[Token], index: int) -> CatalogHeading:
     if inline.type != "inline":
         raise ValueError("heading token is missing inline content")
     text = "".join(
-        child.content
-        for child in inline.children or ()
-        if child.type in {"text", "code_inline"}
+        child.content for child in inline.children or () if child.type in {"text", "code_inline"}
     ).strip()
     return CatalogHeading(
         level=int(opening.tag.removeprefix("h")),
@@ -553,9 +543,7 @@ def _resolve_link(source: str, target: str, paths: frozenset[str]) -> str | None
 
 
 def _serialized_length(prefix: str, payload: dict[str, object]) -> int:
-    return len(prefix) + 1 + len(
-        json.dumps(payload, ensure_ascii=False, sort_keys=True)
-    )
+    return len(prefix) + 1 + len(json.dumps(payload, ensure_ascii=False, sort_keys=True))
 
 
 __all__ = [

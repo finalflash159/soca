@@ -27,11 +27,15 @@ class PlaybackResult:
 
 
 class AudioSink(Protocol):
-    def play(self, audio: np.ndarray, sample_rate: int, blocking: bool = True, interrupt_event: Event | None = None) -> PlaybackResult:
-        ...
+    def play(
+        self,
+        audio: np.ndarray,
+        sample_rate: int,
+        blocking: bool = True,
+        interrupt_event: Event | None = None,
+    ) -> PlaybackResult: ...
 
-    def stop(self) -> None:
-        ...
+    def stop(self) -> None: ...
 
 
 class AudioPlaybackSession(Protocol):
@@ -91,7 +95,13 @@ def _resample(audio: np.ndarray, source_rate: int, target_rate: int) -> np.ndarr
 
 
 class NullAudioPlayer:
-    def play(self, audio: np.ndarray, sample_rate: int, blocking: bool = True, interrupt_event: Event | None = None) -> PlaybackResult:
+    def play(
+        self,
+        audio: np.ndarray,
+        sample_rate: int,
+        blocking: bool = True,
+        interrupt_event: Event | None = None,
+    ) -> PlaybackResult:
         arr = _to_float32_mono(audio)
         duration_ms = len(arr) / sample_rate * 1000 if sample_rate > 0 else 0.0
         return PlaybackResult(
@@ -236,12 +246,18 @@ class SoundDevicePlayer:
         with sd.OutputStream(samplerate=target_rate, channels=1, dtype="float32") as stream:
             for start in range(0, len(arr), frame):
                 if interrupt_event.is_set():
-                    stream.abort() # remove the rest of the buffer
+                    stream.abort()  # remove the rest of the buffer
                     return True
-                stream.write(arr[start: start + frame])
+                stream.write(arr[start : start + frame])
         return False
 
-    def play(self, audio: np.ndarray, sample_rate: int, blocking: bool = True, interrupt_event: Event | None = None) -> PlaybackResult:
+    def play(
+        self,
+        audio: np.ndarray,
+        sample_rate: int,
+        blocking: bool = True,
+        interrupt_event: Event | None = None,
+    ) -> PlaybackResult:
         t0 = time.perf_counter()
 
         arr = _to_float32_mono(audio)
@@ -255,7 +271,9 @@ class SoundDevicePlayer:
             interrupted = self._play_interruptible(arr, target_rate, interrupt_event)
             latency_ms = (time.perf_counter() - t0) * 1000
             duration_ms = len(arr) / target_rate * 1000
-            return PlaybackResult(True, target_rate, duration_ms, latency_ms, interrupted=interrupted)
+            return PlaybackResult(
+                True, target_rate, duration_ms, latency_ms, interrupted=interrupted
+            )
 
         sd.play(arr, samplerate=target_rate, blocking=blocking)
 
@@ -277,7 +295,13 @@ class WavFileSink:
     def __init__(self, output_path: str | Path) -> None:
         self.output_path = Path(output_path)
 
-    def play(self, audio: np.ndarray, sample_rate: int, blocking: bool = True, interrupt_event: Event | None = None) -> PlaybackResult:
+    def play(
+        self,
+        audio: np.ndarray,
+        sample_rate: int,
+        blocking: bool = True,
+        interrupt_event: Event | None = None,
+    ) -> PlaybackResult:
         t0 = time.perf_counter()
 
         arr = _to_float32_mono(audio)
@@ -290,7 +314,9 @@ class WavFileSink:
         latency_ms = (time.perf_counter() - t0) * 1000
         duration_ms = len(arr) / sample_rate * 1000
 
-        return PlaybackResult(True, sample_rate, duration_ms, latency_ms, f"saved:{self.output_path}")
+        return PlaybackResult(
+            True, sample_rate, duration_ms, latency_ms, f"saved:{self.output_path}"
+        )
 
     def stop(self) -> None:
         return None

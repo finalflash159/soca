@@ -84,6 +84,7 @@ class VietnameseASR:
 
     def runtime_metadata(self, max_new_tokens: int = 128) -> dict:
         """Return the inference identity used by ASR evaluation artifacts."""
+
         def display_path(path: Path) -> str:
             # Source evidence is conveniently repo-relative; a bundled app may
             # intentionally use an external user-selected model root instead.
@@ -171,13 +172,16 @@ class VietnameseASR:
         logprobs: list[float] = []
 
         for _ in range(max_new_tokens):
-            outputs = cast(list[np.ndarray], self.decoder.run(
-                None,
-                {
-                    "input_ids": decoder_ids,
-                    "encoder_hidden_states": encoder_hidden,
-                },
-            ))
+            outputs = cast(
+                list[np.ndarray],
+                self.decoder.run(
+                    None,
+                    {
+                        "input_ids": decoder_ids,
+                        "encoder_hidden_states": encoder_hidden,
+                    },
+                ),
+            )
             logits = outputs[0]  # (1, seq_len, vocab_size)
             next_token_logits = logits[0, -1].copy()
 

@@ -91,12 +91,7 @@ class ConfusionCounts:
         self.false_negative += other.false_negative
 
     def metrics(self) -> dict[str, float | int]:
-        total = (
-            self.true_positive
-            + self.true_negative
-            + self.false_positive
-            + self.false_negative
-        )
+        total = self.true_positive + self.true_negative + self.false_positive + self.false_negative
         precision_denominator = self.true_positive + self.false_positive
         recall_denominator = self.true_positive + self.false_negative
         precision = self.true_positive / precision_denominator if precision_denominator else 0.0
@@ -104,9 +99,7 @@ class ConfusionCounts:
         f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
         return {
             "sample_count": total,
-            "accuracy": (
-                (self.true_positive + self.true_negative) / total * 100 if total else 0.0
-            ),
+            "accuracy": ((self.true_positive + self.true_negative) / total * 100 if total else 0.0),
             "precision": precision,
             "recall": recall,
             "f1": f1,
@@ -219,12 +212,8 @@ def evaluate_rows(
     total = int(overall.metrics()["sample_count"])
     return {
         "overall": overall.metrics(),
-        "per_language": {
-            key: counts.metrics() for key, counts in sorted(per_language.items())
-        },
-        "per_dataset": {
-            key: counts.metrics() for key, counts in sorted(per_dataset.items())
-        },
+        "per_language": {key: counts.metrics() for key, counts in sorted(per_language.items())},
+        "per_dataset": {key: counts.metrics() for key, counts in sorted(per_dataset.items())},
         "timing": {
             "elapsed_seconds": elapsed,
             "batch_count": batch_count,
@@ -359,9 +348,9 @@ def main(
         },
         "decision": {
             "english_minus_vietnamese_accuracy_pp": gap,
-            "vietnamese_model_gap": "needs_local_full_run" if limit_per_language else (
-                "confirmed" if gap is not None and gap >= 5.0 else "not_confirmed"
-            ),
+            "vietnamese_model_gap": "needs_local_full_run"
+            if limit_per_language
+            else ("confirmed" if gap is not None and gap >= 5.0 else "not_confirmed"),
             "diagnostic_gate": "English accuracy exceeds Vietnamese by >=5 pp",
             "fine_tune_disposition": "deferred_by_product_owner",
         },

@@ -266,14 +266,8 @@ def test_voice_pipeline_streaming_yields_asr_tokens_sentences_audio_and_done():
         for event in events
         if event.type == "sentence"
     )
-    assert all(
-        event.metadata["delivery"] == "final"
-        for event in events
-        if event.type == "tts"
-    )
-    for playback_started in (
-        event for event in events if event.type == "playback_started"
-    ):
+    assert all(event.metadata["delivery"] == "final" for event in events if event.type == "tts")
+    for playback_started in (event for event in events if event.type == "playback_started"):
         chunk_index = playback_started.metadata["chunk_index"]
         tts_index = next(
             index

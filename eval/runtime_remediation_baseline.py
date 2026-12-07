@@ -58,10 +58,7 @@ def _json_value(value: Any) -> Any:
     if isinstance(value, Enum):
         return value.value
     if is_dataclass(value):
-        return {
-            field.name: _json_value(getattr(value, field.name))
-            for field in fields(value)
-        }
+        return {field.name: _json_value(getattr(value, field.name)) for field in fields(value)}
     if isinstance(value, dict):
         return {str(key): _json_value(item) for key, item in value.items()}
     if isinstance(value, tuple | list | set):
@@ -186,11 +183,7 @@ def _check_case(case: RemediationCase, turns: list[dict[str, Any]]) -> dict[str,
         for call in turn["tool_calls"]
         if isinstance(call, dict)
     }
-    sources = {
-        source
-        for turn in turns
-        for source in turn["selected_sources"]
-    }
+    sources = {source for turn in turns for source in turn["selected_sources"]}
     citations = {
         value
         for turn in turns

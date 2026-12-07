@@ -53,7 +53,9 @@ def test_checkpoint_skips_directory_sync_on_windows(tmp_path: Path, monkeypatch)
 def test_checkpoint_rejects_non_private_file(tmp_path: Path) -> None:
     store = SessionCheckpointStore(tmp_path / "sessions")
     path = store._path("chat-1")
-    path.write_text('{"version":1,"thread_id":"chat-1","turns":[],"generation":0,"revision":0,"summary":null}')
+    path.write_text(
+        '{"version":1,"thread_id":"chat-1","turns":[],"generation":0,"revision":0,"summary":null}'
+    )
     path.chmod(0o644)
     with pytest.raises(ValueError, match="permissions"):
         store.load("chat-1")

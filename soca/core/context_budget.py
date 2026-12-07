@@ -11,8 +11,7 @@ DEFAULT_CONTEXT_SAFETY_MARGIN_TOKENS = 128
 class TokenCounter(Protocol):
     name: str
 
-    def count(self, text: str) -> int:
-        ...
+    def count(self, text: str) -> int: ...
 
 
 class Utf8TokenCounter:
@@ -181,7 +180,10 @@ class PromptAssembler:
             if not item.required:
                 continue
             candidate = included | {item.component_id}
-            if input_budget is not None and self._selected_tokens(original, candidate) > input_budget:
+            if (
+                input_budget is not None
+                and self._selected_tokens(original, candidate) > input_budget
+            ):
                 raise PromptBudgetError(
                     "required_context_overflow",
                     detail=f"required component {item.component_id} exceeds input budget",
@@ -191,7 +193,10 @@ class PromptAssembler:
             if item.required:
                 continue
             candidate = included | {item.component_id}
-            if input_budget is not None and self._selected_tokens(original, candidate) > input_budget:
+            if (
+                input_budget is not None
+                and self._selected_tokens(original, candidate) > input_budget
+            ):
                 continue
             included.add(item.component_id)
 
@@ -241,9 +246,7 @@ class PromptAssembler:
         context_window = self.capability.context_window
         if context_window is None:
             return effective, None
-        available_after_required = (
-            context_window - self.safety_margin_tokens - required_tokens
-        )
+        available_after_required = context_window - self.safety_margin_tokens - required_tokens
         if available_after_required < 1:
             raise PromptBudgetError(
                 "required_context_overflow",

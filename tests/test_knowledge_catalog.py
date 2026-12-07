@@ -53,8 +53,7 @@ def test_catalog_builds_folder_heading_link_and_backlink_graph(tmp_path: Path) -
         (2, "Query và key"),
     ]
     assert {
-        (relation.source, relation.target, relation.kind)
-        for relation in snapshot.relations
+        (relation.source, relation.target, relation.kind) for relation in snapshot.relations
     } == {
         (
             "wiki/learning/attention.md",
@@ -118,10 +117,9 @@ def test_catalog_ignores_link_syntax_inside_code(tmp_path: Path) -> None:
 
     snapshot = build_catalog_snapshot(index, revision=1)
 
-    assert [
-        (item.source, item.target, item.kind)
-        for item in snapshot.relations
-    ] == [("wiki/a.md", "wiki/b.md", "markdown_link")]
+    assert [(item.source, item.target, item.kind) for item in snapshot.relations] == [
+        ("wiki/a.md", "wiki/b.md", "markdown_link")
+    ]
     assert snapshot.unresolved_links == ()
 
 
@@ -129,10 +127,7 @@ def test_catalog_prompt_budget_keeps_inventory_and_reports_truncation(
     tmp_path: Path,
 ) -> None:
     for index in range(8):
-        headings = "\n".join(
-            f"## Heading {heading} {'chi tiết ' * 10}"
-            for heading in range(12)
-        )
+        headings = "\n".join(f"## Heading {heading} {'chi tiết ' * 10}" for heading in range(12))
         _write(
             tmp_path / f"wiki/group/note-{index}.md",
             f"# Note {index}\n\n{headings}\n",
@@ -184,9 +179,8 @@ def test_inspect_degrades_metadata_shape_before_failing_context_budget(tmp_path:
     for index in range(20):
         _write(
             tmp_path / f"wiki/notes/note-{index}.md",
-            f"# Note {index}\n\n" + "\n".join(
-                f"## Heading {heading} {'chi tiết ' * 12}" for heading in range(8)
-            ),
+            f"# Note {index}\n\n"
+            + "\n".join(f"## Heading {heading} {'chi tiết ' * 12}" for heading in range(8)),
         )
     _, index = _index(tmp_path)
 

@@ -314,9 +314,7 @@ def knowledge_paths_from_results(results: Iterable[ToolResult]) -> tuple[str, ..
     for result in results:
         if result.name == "knowledge.search":
             raw_paths = (
-                item.get("path")
-                for item in result.data.get("hits", [])
-                if isinstance(item, dict)
+                item.get("path") for item in result.data.get("hits", []) if isinstance(item, dict)
             )
         elif result.name == "knowledge.inspect":
             raw_paths = (

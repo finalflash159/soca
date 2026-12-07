@@ -282,8 +282,10 @@ class ControlledWorkflowRunner:
             retries=retries,
             stream=stream,
         )
+
         def is_cancelled() -> bool:
             return bool(cancelled and cancelled())
+
         stream.emit(EventType.TURN_STARTED, context.state.node, status=EventStatus.STARTED)
         try:
             if admission_error:
@@ -292,7 +294,7 @@ class ControlledWorkflowRunner:
                     self._failed_outcome(
                         "input_guardrail",
                         detail=admission_error,
-                    )
+                    ),
                 )
             if initial_model_calls:
                 ledger.consume("model", initial_model_calls)
@@ -359,7 +361,7 @@ class ControlledWorkflowRunner:
                 self._failed_outcome(
                     "planner_output_invalid",
                     detail=exc.code,
-                )
+                ),
             )
         except WorkflowSynthesisError as exc:
             return self._terminal_run(
@@ -502,9 +504,7 @@ class ControlledWorkflowRunner:
                     context,
                     TurnNode.REVISE_QUERY,
                     patch={
-                        "plan": tuple(
-                            item.as_planned_action() for item in execution.planned_steps
-                        ),
+                        "plan": tuple(item.as_planned_action() for item in execution.planned_steps),
                     },
                 )
                 context.stream.emit(
@@ -665,18 +665,14 @@ class ControlledWorkflowRunner:
         )
         evidence_ids = tuple(
             dict.fromkeys(
-                evidence_id
-                for report in execution.reports
-                for evidence_id in report.evidence_ids
+                evidence_id for report in execution.reports for evidence_id in report.evidence_ids
             )
         )
         final_report = VerificationReport(
             passed=passed,
             reason_code="goal_criteria_satisfied" if passed else "goal_criteria_unmet",
             unmet_criteria=tuple(
-                criterion
-                for report in execution.reports
-                for criterion in report.unmet_criteria
+                criterion for report in execution.reports for criterion in report.unmet_criteria
             )
             + tuple(f"source:{source}" for source in missing_sources)
             + unmet_success_criteria,

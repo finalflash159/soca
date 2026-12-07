@@ -48,8 +48,7 @@ def test_presentation_removes_citation_tags_from_answer_text() -> None:
     )
 
     assert text == (
-        "Bayes cập nhật xác suất. Sở thích đã lưu. "
-        "Nhãn lạ, nguồn số, nhưng giữ [TODO] và array[0]."
+        "Bayes cập nhật xác suất. Sở thích đã lưu. Nhãn lạ, nguồn số, nhưng giữ [TODO] và array[0]."
     )
 
 
@@ -76,9 +75,7 @@ def test_expected_citation_labels_follow_each_source_sequence() -> None:
 def test_display_text_removes_structured_source_footer() -> None:
     citations = (KnowledgeCitation("wiki/attention.md", "Attention"),)
     text = (
-        "Attention tập trung vào phần liên quan [K1].\n\n"
-        "Nguồn:\n"
-        "[K1] Attention · wiki/attention.md"
+        "Attention tập trung vào phần liên quan [K1].\n\nNguồn:\n[K1] Attention · wiki/attention.md"
     )
 
     assert (
@@ -127,11 +124,7 @@ def test_display_text_preserves_source_heading_without_structured_citations() ->
 
 def test_display_text_removes_source_footer_with_non_label_content() -> None:
     citations = (KnowledgeCitation("wiki/attention.md", "Attention"),)
-    text = (
-        "Attention tập trung vào phần liên quan.\n\n"
-        "Nguồn:\n"
-        "\u200bK1 — Attention"
-    )
+    text = "Attention tập trung vào phần liên quan.\n\nNguồn:\n\u200bK1 — Attention"
 
     assert (
         answer_text_without_citation_labels(text, citations)

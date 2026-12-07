@@ -73,4 +73,6 @@ def test_engine_migrates_legacy_checkpoints_into_the_packaged_xdg_root(tmp_path:
     second_page = next(frame for frame in second if frame["event"] == "sessions_page")
     second_sessions = second_page["sessions"]
     assert isinstance(second_sessions, list)
-    assert len(second_sessions) == 3  # migration is idempotent; only the new active aggregate is added
+    assert (
+        len(second_sessions) == 3
+    )  # migration is idempotent; only the new active aggregate is added

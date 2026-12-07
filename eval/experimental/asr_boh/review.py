@@ -84,14 +84,19 @@ def save_data(data: dict, path: Path) -> None:
     help="BoH JSON to review.",
 )
 @click.option(
-    "--unreviewed-only", is_flag=True,
+    "--unreviewed-only",
+    is_flag=True,
     help="Skip phrases that already have reviewed=true in metadata.",
 )
 @click.option(
-    "--start", default=0, type=int, help="Start at this phrase index (0-based).",
+    "--start",
+    default=0,
+    type=int,
+    help="Start at this phrase index (0-based).",
 )
 @click.option(
-    "--reset", is_flag=True,
+    "--reset",
+    is_flag=True,
     help="Flip all keep=True and mark unreviewed before starting (fresh review).",
 )
 def main(boh_path: str, unreviewed_only: bool, start: int, reset: bool) -> None:

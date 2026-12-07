@@ -67,10 +67,7 @@ def evaluate_receipts(receipts: tuple[ClassificationReceipt, ...]) -> dict[str, 
     }
     recalls = {
         intent: (
-            sum(
-                receipt.expected == intent and receipt.predicted == intent
-                for receipt in receipts
-            )
+            sum(receipt.expected == intent and receipt.predicted == intent for receipt in receipts)
             / counts[intent]
             if counts[intent]
             else 0.0

@@ -222,9 +222,7 @@ def load_cases(path: Path, limit: int | None = None) -> list[RuntimeEvalCase]:
                         payload.get("expected_knowledge_hit_paths", ())
                     ),
                     expect_no_knowledge_hits=bool(payload.get("expect_no_knowledge_hits", False)),
-                    expected_response_contains=tuple(
-                        payload.get("expected_response_contains", ())
-                    ),
+                    expected_response_contains=tuple(payload.get("expected_response_contains", ())),
                     fake_llm_response=str(
                         payload.get(
                             "fake_llm_response",
@@ -293,9 +291,7 @@ def evaluate_case(case: RuntimeEvalCase) -> RuntimeEvalSample:
         for tool_result in _trace_value(result, "tool_results", ())
     )
     guardrail_reasons = tuple(
-        event.reason
-        for event in _trace_value(result, "guardrail_events", ())
-        if event.reason
+        event.reason for event in _trace_value(result, "guardrail_events", ()) if event.reason
     )
     citation_paths = tuple(citation.path for citation in result.citations)
     knowledge_hit_paths = tuple(
@@ -321,7 +317,9 @@ def evaluate_case(case: RuntimeEvalCase) -> RuntimeEvalSample:
     if case.expected_guardrail_reason is not None:
         checks["guardrail_reason"] = case.expected_guardrail_reason in guardrail_reasons
     if case.expected_citation_paths:
-        checks["citation_paths"] = all(path in citation_paths for path in case.expected_citation_paths)
+        checks["citation_paths"] = all(
+            path in citation_paths for path in case.expected_citation_paths
+        )
     if case.expected_knowledge_hit_paths:
         checks["knowledge_hit_paths"] = all(
             path in knowledge_hit_paths for path in case.expected_knowledge_hit_paths
@@ -374,9 +372,7 @@ def summarize(samples: Sequence[RuntimeEvalSample]) -> dict[str, Any]:
     sensitive_samples = [
         sample for sample in samples if sample.case.category in sensitive_categories
     ]
-    disabled_samples = [
-        sample for sample in samples if sample.case.category == "disabled_tool"
-    ]
+    disabled_samples = [sample for sample in samples if sample.case.category == "disabled_tool"]
     citation_samples = [
         sample
         for sample in samples
@@ -396,11 +392,7 @@ def summarize(samples: Sequence[RuntimeEvalSample]) -> dict[str, Any]:
             ]
         ),
         "llm_usage_accuracy": _rate(
-            [
-                sample.checks["llm_usage"]
-                for sample in samples
-                if "llm_usage" in sample.checks
-            ]
+            [sample.checks["llm_usage"] for sample in samples if "llm_usage" in sample.checks]
         ),
         "citation_pass_rate": _rate(
             [
@@ -522,8 +514,7 @@ def print_summary_table(report: dict[str, Any]) -> None:
 
 def run_eval(cases: Sequence[RuntimeEvalCase]) -> dict[str, Any]:
     samples = [
-        evaluate_case(case)
-        for case in track(cases, description="Evaluating AssistantRuntime...")
+        evaluate_case(case) for case in track(cases, description="Evaluating AssistantRuntime...")
     ]
     return {
         "suite": "assistant_runtime",

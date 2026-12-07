@@ -62,9 +62,7 @@ class CascadeToolRouter:
 
     def select(self, text: str, *, knowledge_limit: int) -> ToolCall | None:
         call = self._deterministic.select(text, knowledge_limit=knowledge_limit)
-        deterministic_decision = getattr(
-            self._deterministic, "last_decision", ToolRouterDecision()
-        )
+        deterministic_decision = getattr(self._deterministic, "last_decision", ToolRouterDecision())
         if call is not None:
             self.last_tier = "deterministic"
             self.last_decision = deterministic_decision
@@ -81,13 +79,13 @@ class CascadeToolRouter:
             # goal and conversation context before selecting an action.
         if self._llm_router is None:
             self.last_tier = "none"
-            self.last_decision = getattr(
-                self._semantic, "last_decision", deterministic_decision
-            )
+            self.last_decision = getattr(self._semantic, "last_decision", deterministic_decision)
             return None
         call = self._llm_router.select(text, knowledge_limit=knowledge_limit)
         self.last_tier = getattr(self._llm_router, "last_tier", "llm" if call else "none")
         self.last_decision = getattr(
-            self._llm_router, "last_decision", ToolRouterDecision(call=call, reason="llm_match" if call else "llm_none")
+            self._llm_router,
+            "last_decision",
+            ToolRouterDecision(call=call, reason="llm_match" if call else "llm_none"),
         )
         return call

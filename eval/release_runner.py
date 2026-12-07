@@ -232,6 +232,8 @@ def run_manifest(
         suite=str(manifest.get("suite", "release-gates")),
     )
     report_path = output_dir / "report.json"
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    report_path.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     report_path.with_suffix(".md").write_text(render_markdown(report), encoding="utf-8")
     return report, report_path

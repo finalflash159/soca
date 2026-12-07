@@ -151,9 +151,9 @@ class HybridKnowledgeSource(MarkdownVaultKnowledgeSource):
         self._model = model
         self._config = config or HybridConfig()
         self._sparse_index: VaultIndex | None = None
-        self._sparse: (
-            SparseChunkRetriever | SparseDocumentRetriever | Bm25ChunkRetriever | None
-        ) = None
+        self._sparse: SparseChunkRetriever | SparseDocumentRetriever | Bm25ChunkRetriever | None = (
+            None
+        )
         self._index_lock = RLock()
         self._watcher: IndexWatcher | None = None
         self._coordinator = IndexCoordinator(
@@ -214,9 +214,7 @@ class HybridKnowledgeSource(MarkdownVaultKnowledgeSource):
             assert self._sparse is not None
             if isinstance(self._sparse, SparseDocumentRetriever):
                 document_hits = self._sparse.search(query, limit=retriever_limit)
-                sparse_document_hits = {
-                    hit.document.path: hit for hit in document_hits
-                }
+                sparse_document_hits = {hit.document.path: hit for hit in document_hits}
                 sparse_hits = [
                     RankedHit(hit.document.path, rank, hit.score)
                     for rank, hit in enumerate(document_hits, start=1)
@@ -546,7 +544,9 @@ def _is_metadata_only_chunk(text: str) -> bool:
     if not lines or lines[0].strip() != "---":
         return False
     try:
-        closing = next(index for index, line in enumerate(lines[1:], start=1) if line.strip() == "---")
+        closing = next(
+            index for index, line in enumerate(lines[1:], start=1) if line.strip() == "---"
+        )
     except StopIteration:
         return False
     return not any(line.strip() for line in lines[closing + 1 :])

@@ -12,19 +12,53 @@ def test_policy_evaluator_separates_unsupported_tool_and_parity(tmp_path: Path) 
     dataset.write_text(
         "\n".join(
             [
-                json.dumps({"id": "weather-text", "family": "weather", "query": "thời tiết", "disposition": "out_of_scope", "sources": []}),
-                json.dumps({"id": "weather-asr", "family": "weather", "query": "thời tiết", "disposition": "out_of_scope", "sources": []}),
+                json.dumps(
+                    {
+                        "id": "weather-text",
+                        "family": "weather",
+                        "query": "thời tiết",
+                        "disposition": "out_of_scope",
+                        "sources": [],
+                    }
+                ),
+                json.dumps(
+                    {
+                        "id": "weather-asr",
+                        "family": "weather",
+                        "query": "thời tiết",
+                        "disposition": "out_of_scope",
+                        "sources": [],
+                    }
+                ),
             ]
-        ) + "\n",
+        )
+        + "\n",
         encoding="utf-8",
     )
     predictions.write_text(
         "\n".join(
             [
-                json.dumps({"id": "weather-text", "disposition": "out_of_scope", "sources": [], "tool": "none", "parity_id": "weather"}),
-                json.dumps({"id": "weather-asr", "disposition": "direct_tool", "sources": [], "tool": "knowledge.inspect", "parity_id": "weather"}),
+                json.dumps(
+                    {
+                        "id": "weather-text",
+                        "disposition": "out_of_scope",
+                        "sources": [],
+                        "tool": "none",
+                        "parity_id": "weather",
+                    }
+                ),
+                json.dumps(
+                    {
+                        "id": "weather-asr",
+                        "disposition": "direct_tool",
+                        "sources": [],
+                        "tool": "knowledge.inspect",
+                        "parity_id": "weather",
+                    }
+                ),
             ]
-        ) + "\n",
+        )
+        + "\n",
         encoding="utf-8",
     )
     result = evaluate(dataset, predictions)

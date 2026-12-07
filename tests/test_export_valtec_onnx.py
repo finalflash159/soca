@@ -37,10 +37,14 @@ def test_real_checkpoint_exports_four_dynamic_graphs(tmp_path):
     environment["PYTHONPATH"] = str(SOURCE_ROOT)
     subprocess.run(
         [
-            sys.executable, str(SCRIPT),
-            "--checkpoint", checkpoint_path,
-            "--config", config_path,
-            "--output-dir", str(output),
+            sys.executable,
+            str(SCRIPT),
+            "--checkpoint",
+            checkpoint_path,
+            "--config",
+            config_path,
+            "--output-dir",
+            str(output),
             "--trust-checkpoint",
         ],
         cwd=SOURCE_ROOT,

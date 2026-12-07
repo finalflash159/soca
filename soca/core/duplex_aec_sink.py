@@ -163,8 +163,7 @@ class DuplexAecSink:
             consumed += self.frame
             if _DEBUG and is_speech:
                 print(
-                    f"[duplex] prob={prob:4.2f} "
-                    f"run={self._run_ms:5.0f}/{self.sustained_ms:.0f}ms",
+                    f"[duplex] prob={prob:4.2f} run={self._run_ms:5.0f}/{self.sustained_ms:.0f}ms",
                     file=sys.stderr,
                     flush=True,
                 )

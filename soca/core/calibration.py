@@ -81,9 +81,13 @@ class CalibrationArtifact:
             version=int(payload.get("artifact_version", 0)),
             encoder_id=str(payload.get("encoder_id", "")),
             aggregation=str(payload.get("aggregation", "")),
-            route_thresholds={str(k): float(v) for k, v in dict(payload["route_thresholds"]).items()},
+            route_thresholds={
+                str(k): float(v) for k, v in dict(payload["route_thresholds"]).items()
+            },
             route_margin=float(payload["route_margin"]),
-            source_thresholds={str(k): float(v) for k, v in dict(payload["source_thresholds"]).items()},
+            source_thresholds={
+                str(k): float(v) for k, v in dict(payload["source_thresholds"]).items()
+            },
             source_margin=float(payload["source_margin"]),
             metadata=dict(payload.get("metadata", {})),
         )
