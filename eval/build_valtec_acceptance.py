@@ -43,7 +43,9 @@ def build_acceptance(raw: dict, *, listening_reviewer: str, license_reviewer: st
             "fp32_tts_p50_ms": float(fp32["tts_p50_ms"]),
             "fp32_tts_p95_ms": float(fp32["tts_p95_ms"]),
             "fp32_rtf_p50": float(fp32["rtf_p50"]),
-            "int8_speedup_percent": None if int8 is None else float(int8["speedup_percent_vs_fp32"]),
+            "int8_speedup_percent": None
+            if int8 is None
+            else float(int8["speedup_percent_vs_fp32"]),
             "asr_loopback_cer": float(raw["asr_loopback_cer"]),
         },
         "reviewers": {
@@ -69,7 +71,9 @@ def main() -> int:
     acceptance["raw_report"] = str(args.raw_report.resolve())
     acceptance["raw_report_sha256"] = sha256_file(args.raw_report)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(acceptance, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(
+        json.dumps(acceptance, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     return 0
 
 

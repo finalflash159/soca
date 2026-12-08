@@ -37,7 +37,11 @@ def _load(path: Path, *, predictions: bool = False) -> tuple[dict[str, Any], ...
                 query = row.get("query") or row.get("transcript")
                 has_disposition = row.get("disposition") in _DISPOSITIONS
                 has_legacy_tool = isinstance(row.get("expected_tool"), str)
-                if not isinstance(query, str) or not query.strip() or not (has_disposition or has_legacy_tool):
+                if (
+                    not isinstance(query, str)
+                    or not query.strip()
+                    or not (has_disposition or has_legacy_tool)
+                ):
                     raise ValueError(f"{path}:{line_number}: invalid labelled turn")
                 if has_disposition and (
                     not isinstance(row.get("family"), str) or not row["family"]
@@ -103,8 +107,7 @@ def evaluate(dataset: Path, predictions: Path) -> dict[str, Any]:
         for row, prediction in pairs
     )
     unsupported = sum(
-        row["disposition"] == "out_of_scope"
-        and prediction.get("tool") not in {None, "", "none"}
+        row["disposition"] == "out_of_scope" and prediction.get("tool") not in {None, "", "none"}
         for row, prediction in pairs
     )
     out_of_scope = sum(row["disposition"] == "out_of_scope" for row, _ in pairs)
@@ -114,7 +117,13 @@ def evaluate(dataset: Path, predictions: Path) -> dict[str, Any]:
         if isinstance(parity_id, str) and parity_id:
             parity_groups.setdefault(parity_id, []).append(prediction)
     parity_mismatches = sum(
-        len({(item["disposition"], tuple(sorted(item.get("sources", []))), item.get("tool")) for item in group}) > 1
+        len(
+            {
+                (item["disposition"], tuple(sorted(item.get("sources", []))), item.get("tool"))
+                for item in group
+            }
+        )
+        > 1
         for group in parity_groups.values()
         if len(group) > 1
     )
@@ -125,7 +134,10 @@ def evaluate(dataset: Path, predictions: Path) -> dict[str, Any]:
         "scored_count": len(pairs),
         "coverage": _rate(len(pairs), len(expected)),
         "disposition_accuracy": _rate(
-            sum(left == right for left, right in zip(expected_dispositions, actual_dispositions, strict=True)),
+            sum(
+                left == right
+                for left, right in zip(expected_dispositions, actual_dispositions, strict=True)
+            ),
             len(pairs),
         ),
         "source_exact_accuracy": _rate(exact_sources, len(pairs)),

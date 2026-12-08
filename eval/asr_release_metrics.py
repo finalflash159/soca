@@ -38,12 +38,8 @@ def error_rates(references: Sequence[str], hypotheses: Sequence[str]) -> ErrorRa
         cer=float(characters.cer),
         word_errors=words.substitutions + words.deletions + words.insertions,
         reference_words=words.hits + words.substitutions + words.deletions,
-        character_errors=(
-            characters.substitutions + characters.deletions + characters.insertions
-        ),
-        reference_characters=(
-            characters.hits + characters.substitutions + characters.deletions
-        ),
+        character_errors=(characters.substitutions + characters.deletions + characters.insertions),
+        reference_characters=(characters.hits + characters.substitutions + characters.deletions),
     )
 
 
@@ -68,8 +64,10 @@ def code_switch_metrics(
     hypotheses: Sequence[str],
     english_indices_by_item: Sequence[Sequence[int]],
 ) -> CodeSwitchMetrics:
-    if not references or len(references) != len(hypotheses) or len(references) != len(
-        english_indices_by_item
+    if (
+        not references
+        or len(references) != len(hypotheses)
+        or len(references) != len(english_indices_by_item)
     ):
         raise ValueError("code-switch inputs must have equal non-zero length")
     reference_terms = 0
@@ -130,9 +128,11 @@ def ranking_metrics(labels: Sequence[bool], scores: Sequence[float]) -> RankingM
         false_positive += len(group) - group_positives
         true_positive_rate = true_positive / positives
         false_positive_rate = false_positive / negatives
-        auroc += (false_positive_rate - previous_false_positive_rate) * (
-            true_positive_rate + previous_true_positive_rate
-        ) / 2
+        auroc += (
+            (false_positive_rate - previous_false_positive_rate)
+            * (true_positive_rate + previous_true_positive_rate)
+            / 2
+        )
         precision = true_positive / (true_positive + false_positive)
         precision_sum += precision * group_positives
         previous_false_positive_rate = false_positive_rate
@@ -169,15 +169,19 @@ def percentile(values: Sequence[float], fraction: float) -> float:
     return float(np.percentile(np.asarray(values, dtype=np.float64), fraction * 100))
 
 
-def wilson_interval(successes: int, total: int, *, z: float = 1.959963984540054) -> tuple[float, float]:
+def wilson_interval(
+    successes: int, total: int, *, z: float = 1.959963984540054
+) -> tuple[float, float]:
     if total < 1 or successes < 0 or successes > total:
         raise ValueError("Wilson interval counts are invalid")
     probability = successes / total
     denominator = 1 + z * z / total
     center = (probability + z * z / (2 * total)) / denominator
-    margin = z * math.sqrt(
-        probability * (1 - probability) / total + z * z / (4 * total * total)
-    ) / denominator
+    margin = (
+        z
+        * math.sqrt(probability * (1 - probability) / total + z * z / (4 * total * total))
+        / denominator
+    )
     return max(0.0, center - margin), min(1.0, center + margin)
 
 

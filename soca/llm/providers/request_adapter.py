@@ -43,9 +43,7 @@ class ProviderRequestAdapter:
                 )
             extra_body = dict(options.get("extra_body", {}))
             extra_body["reasoning"] = (
-                {"enabled": True, "exclude": True}
-                if reasoning_enabled
-                else {"effort": "none"}
+                {"enabled": True, "exclude": True} if reasoning_enabled else {"effort": "none"}
             )
             options["extra_body"] = extra_body
             return options

@@ -35,13 +35,9 @@ def send_frame(
     except (TypeError, ValueError) as exc:
         raise QwenIPCProtocolError(f"Header is not JSON serializable: {exc}") from exc
     if not header_bytes or len(header_bytes) > MAX_HEADER_BYTES:
-        raise QwenIPCProtocolError(
-            f"Header size must be from 1 to {MAX_HEADER_BYTES} bytes"
-        )
+        raise QwenIPCProtocolError(f"Header size must be from 1 to {MAX_HEADER_BYTES} bytes")
     if len(payload) > MAX_AUDIO_BYTES:
-        raise QwenIPCProtocolError(
-            f"Payload exceeds the {MAX_AUDIO_BYTES}-byte transport limit"
-        )
+        raise QwenIPCProtocolError(f"Payload exceeds the {MAX_AUDIO_BYTES}-byte transport limit")
     sock.sendall(struct.pack(HEADER_LENGTH_FORMAT, len(header_bytes)))
     sock.sendall(header_bytes)
     if payload:
@@ -66,9 +62,7 @@ def recv_header(sock: socket.socket) -> dict[str, Any]:
     raw_length = recv_exact(sock, HEADER_LENGTH_SIZE)
     header_length = struct.unpack(HEADER_LENGTH_FORMAT, raw_length)[0]
     if not 0 < header_length <= MAX_HEADER_BYTES:
-        raise QwenIPCProtocolError(
-            f"Header size must be from 1 to {MAX_HEADER_BYTES} bytes"
-        )
+        raise QwenIPCProtocolError(f"Header size must be from 1 to {MAX_HEADER_BYTES} bytes")
     try:
         decoded = json.loads(recv_exact(sock, header_length).decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -86,9 +80,7 @@ def recv_audio_payload(
     if isinstance(n_samples, bool) or not isinstance(n_samples, int):
         raise QwenIPCProtocolError("n_samples must be an integer")
     if not 0 <= n_samples <= MAX_AUDIO_SAMPLES:
-        raise QwenIPCProtocolError(
-            f"n_samples must be from 0 to {MAX_AUDIO_SAMPLES}"
-        )
+        raise QwenIPCProtocolError(f"n_samples must be from 0 to {MAX_AUDIO_SAMPLES}")
     raw = recv_exact(sock, n_samples * np.dtype(np.float32).itemsize)
     return np.frombuffer(raw, dtype="<f4")
 

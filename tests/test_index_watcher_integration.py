@@ -68,4 +68,3 @@ def test_watcher_reconciles_add_edit_delete_and_stops(tmp_path: Path) -> None:
     finally:
         watcher.stop()
     assert watcher._thread is None
-

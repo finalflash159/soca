@@ -54,9 +54,7 @@ def test_tail_holding_matches_offline_reference() -> None:
     second = np.linspace(0.4, -0.4, 1_200, dtype=np.float32)
     joiner = TailHoldingCrossfader(sample_rate=24_000, fade_ms=12)
 
-    streamed = np.concatenate(
-        (joiner.push(first), joiner.push(second), joiner.finish())
-    )
+    streamed = np.concatenate((joiner.push(first), joiner.push(second), joiner.finish()))
     expected = crossfade_pcm(first, second, sample_rate=24_000, fade_ms=12)
 
     np.testing.assert_allclose(streamed, expected, atol=1e-6)

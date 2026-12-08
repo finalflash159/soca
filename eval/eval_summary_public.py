@@ -72,7 +72,9 @@ def rouge_l_f1(reference: str, candidate: str) -> float:
     return 2 * precision * recall / (precision + recall) if overlap else 0.0
 
 
-def build_public_summary_prompt(row: dict[str, Any], *, source_limit_chars: int) -> tuple[str, bool]:
+def build_public_summary_prompt(
+    row: dict[str, Any], *, source_limit_chars: int
+) -> tuple[str, bool]:
     source = str(row["source"])
     truncated = len(source) > source_limit_chars
     source = source[:source_limit_chars]
@@ -121,7 +123,9 @@ def _semantic_scores(
 
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
-    rows = [json.loads(line) for line in args.dataset.read_text(encoding="utf-8").splitlines() if line]
+    rows = [
+        json.loads(line) for line in args.dataset.read_text(encoding="utf-8").splitlines() if line
+    ]
     if args.limit:
         rows = rows[: args.limit]
     candidate = SUMMARY_MODEL_REGISTRY[args.model_key]
@@ -247,7 +251,9 @@ def main() -> int:
     parser.add_argument("--semantic-model2vec", action="store_true")
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(run(args), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(
+        json.dumps(run(args), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     args.output.chmod(0o600)
     return 0
 

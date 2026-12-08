@@ -104,7 +104,6 @@ class SpyStreamingRuntime:
         self.calls: list[dict] = []
         self.discarded_slots: list[tuple[str, str]] = []
 
-
     def stream_text_turn(
         self,
         text: str,
@@ -178,7 +177,6 @@ def test_pipeline_prefers_stream_text_turn_and_emits_streaming_events() -> None:
     assert events[-1].metadata["rejected"] is False
 
 
-
 def test_pipeline_done_uses_insufficient_evidence_workflow_terminal() -> None:
     runtime = SpyStreamingRuntime(
         ["Mình chưa có đủ bằng chứng."],
@@ -199,8 +197,6 @@ def test_pipeline_done_uses_insufficient_evidence_workflow_terminal() -> None:
     )
 
     assert events[-1].metadata["terminal_status"] == "insufficient_evidence"
-
-
 
 
 def test_runtime_summary_includes_memory_degradation() -> None:

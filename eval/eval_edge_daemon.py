@@ -47,8 +47,7 @@ def evaluate_receipt(path: Path) -> dict[str, Any]:
         "real_arm_sbc": real_arm_sbc,
         "minimum_capture_duration": float(payload.get("capture_seconds", 0.0))
         >= _MIN_CAPTURE_SECONDS,
-        "minimum_completed_turns": int(payload.get("completed_turns", 0))
-        >= _MIN_COMPLETED_TURNS,
+        "minimum_completed_turns": int(payload.get("completed_turns", 0)) >= _MIN_COMPLETED_TURNS,
         "zero_dropped_capture_samples": payload.get("dropped_capture_samples") == 0,
         "stream_remained_healthy": payload.get("stream_error") is False,
         "processing_within_frame_budget": float(

@@ -44,7 +44,9 @@ def synthesize_torch_reference(
     environment = os.environ.copy()
     old_pythonpath = environment.get("PYTHONPATH")
     environment["PYTHONPATH"] = (
-        str(source_root) if not old_pythonpath else os.pathsep.join((str(source_root), old_pythonpath))
+        str(source_root)
+        if not old_pythonpath
+        else os.pathsep.join((str(source_root), old_pythonpath))
     )
     with tempfile.TemporaryDirectory(prefix="soca_valtec_parity_") as temporary:
         root = Path(temporary)
@@ -61,11 +63,16 @@ def synthesize_torch_reference(
             [
                 sys.executable,
                 str(WORKER),
-                "--checkpoint", str(checkpoint),
-                "--config", str(config),
-                "--inputs", str(input_path),
-                "--output", str(output_path),
-                "--device", device,
+                "--checkpoint",
+                str(checkpoint),
+                "--config",
+                str(config),
+                "--inputs",
+                str(input_path),
+                "--output",
+                str(output_path),
+                "--device",
+                device,
             ],
             cwd=source_root,
             env=environment,
@@ -75,8 +82,7 @@ def synthesize_torch_reference(
         )
         if completed.returncode != 0:
             raise RuntimeError(
-                "Valtec Torch reference worker failed:\n"
-                + (completed.stderr or completed.stdout)
+                "Valtec Torch reference worker failed:\n" + (completed.stderr or completed.stdout)
             )
         audio, sample_rate = sf.read(output_path, dtype="float32", always_2d=False)
     return TorchReferenceResult(np.ascontiguousarray(audio), int(sample_rate))

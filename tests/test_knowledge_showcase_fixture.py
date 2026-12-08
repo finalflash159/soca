@@ -80,7 +80,5 @@ def test_showcase_vault_has_answerable_and_unanswerable_smoke_queries() -> None:
     assert attention_follow_up[0].document.path == (
         "wiki/learning/deep-learning/attention-and-transformers.md"
     )
-    assert serving_follow_up[0].document.path == (
-        "wiki/learning/llm/serving-local-remote.md"
-    )
+    assert serving_follow_up[0].document.path == ("wiki/learning/llm/serving-local-remote.md")
     assert source.search("Sao Bắc Cực X9", limit=3) == []

@@ -21,12 +21,14 @@ class _RawOnlySource:
                 sparse_score=0.1,
             ),
             KnowledgeHit(
-                KnowledgeDocument("distractor", "wiki/distractor.md", "Distractor", "Bayes distractor"),
+                KnowledgeDocument(
+                    "distractor", "wiki/distractor.md", "Distractor", "Bayes distractor"
+                ),
                 score=1.0,
                 snippet="Bayes distractor",
                 retrieval_backend="lexical_custom",
                 sparse_score=1.0,
-            )
+            ),
         ]
 
 

@@ -19,7 +19,9 @@ def _latency(report: dict[str, Any]) -> float:
     raise ValueError("report has no supported latency field")
 
 
-def compare(baseline_path: Path, candidate_path: Path, budget_pct: float) -> dict[str, float | bool]:
+def compare(
+    baseline_path: Path, candidate_path: Path, budget_pct: float
+) -> dict[str, float | bool]:
     baseline = _latency(json.loads(baseline_path.read_text(encoding="utf-8")))
     candidate = _latency(json.loads(candidate_path.read_text(encoding="utf-8")))
     delta_pct = ((candidate - baseline) / baseline * 100.0) if baseline else 0.0

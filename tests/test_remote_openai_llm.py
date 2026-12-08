@@ -461,9 +461,7 @@ def test_stream_retries_transient_failure_before_first_output():
 
 
 def test_stream_does_not_retry_after_emitting_partial_output():
-    client = FakeClient(
-        stream_chunks=RaisingChunks([_make_delta("partial")], FakeStatusError(503))
-    )
+    client = FakeClient(stream_chunks=RaisingChunks([_make_delta("partial")], FakeStatusError(503)))
     engine = _engine(client)
 
     stream = engine.generate_stream("hi")

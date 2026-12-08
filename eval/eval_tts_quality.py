@@ -188,9 +188,7 @@ def summarize_groups(
         group_wer = wer.get(group)
         if group != reference_group and group_wer is None:
             reasons.append(f"wer_missing:{group}")
-        elif group_wer is not None and (
-            not math.isfinite(group_wer) or not 0.0 <= group_wer
-        ):
+        elif group_wer is not None and (not math.isfinite(group_wer) or not 0.0 <= group_wer):
             reasons.append(f"wer_invalid:{group}")
         group_summaries[group] = {
             "count": len(items),

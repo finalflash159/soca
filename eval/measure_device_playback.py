@@ -182,7 +182,9 @@ def main() -> int:
     print(f"boundaries measured: {total_boundaries}")
     print(f"output_underflow_count TOTAL: {total_underflow}  (gate == 0)")
     fallback_rate = (total_fallback / total_boundaries * 100.0) if total_boundaries else 0.0
-    print(f"crossfade_fallback TOTAL: {total_fallback}  ({fallback_rate:.1f}% of boundaries, gate < 1%)")
+    print(
+        f"crossfade_fallback TOTAL: {total_fallback}  ({fallback_rate:.1f}% of boundaries, gate < 1%)"
+    )
     return 0
 
 

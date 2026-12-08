@@ -163,11 +163,11 @@ def load_manifest(path: Path, *, repo_root: Path) -> tuple[GateResult, ...]:
         except ValueError as exc:
             raise ValueError(f"{gate_id}: invalid gate status") from exc
         evidence_paths = raw.get("evidence", [])
-        if not isinstance(evidence_paths, list) or any(not isinstance(item, str) for item in evidence_paths):
+        if not isinstance(evidence_paths, list) or any(
+            not isinstance(item, str) for item in evidence_paths
+        ):
             raise ValueError(f"{gate_id}.evidence must be a list of paths")
-        evidence = tuple(
-            evidence_ref(Path(item), repo_root=repo_root) for item in evidence_paths
-        )
+        evidence = tuple(evidence_ref(Path(item), repo_root=repo_root) for item in evidence_paths)
         command = raw.get("command", [])
         if not isinstance(command, list) or any(not isinstance(item, str) for item in command):
             raise ValueError(f"{gate_id}.command must be a list of strings")
@@ -196,9 +196,7 @@ def build_report(
 ) -> dict[str, Any]:
     gates = load_manifest(manifest, repo_root=repo_root)
     required_failures = [
-        gate.gate_id
-        for gate in gates
-        if gate.required and gate.status is not GateStatus.PASS
+        gate.gate_id for gate in gates if gate.required and gate.status is not GateStatus.PASS
     ]
     report = {
         "schema_version": "soca-release-gates-v1",
@@ -266,7 +264,9 @@ def main(argv: list[str] | None = None) -> int:
         suite=args.suite,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     args.output.with_suffix(".md").write_text(render_markdown(report), encoding="utf-8")
     return 0 if report["decision"]["status"] == "pass" else 2
 

@@ -36,12 +36,8 @@ def test_registry_has_one_release_and_one_reference_artifact() -> None:
     }
     assert QWEN_RELEASE_ARTIFACT.role is ArtifactRole.RELEASE
     assert QWEN_REFERENCE_ARTIFACT.role is ArtifactRole.REFERENCE
-    assert QWEN_RELEASE_ARTIFACT.upstream.revision == (
-        "5eb144179a02acc5e5ba31e748d22b0cf3e303b0"
-    )
-    assert QWEN_REFERENCE_ARTIFACT.upstream.revision == (
-        "7278e1e70fe206f11671096ffdd38061171dd6e5"
-    )
+    assert QWEN_RELEASE_ARTIFACT.upstream.revision == ("5eb144179a02acc5e5ba31e748d22b0cf3e303b0")
+    assert QWEN_REFERENCE_ARTIFACT.upstream.revision == ("7278e1e70fe206f11671096ffdd38061171dd6e5")
     assert QWEN_RELEASE_ARTIFACT.mirror is None
     assert QWEN_REFERENCE_ARTIFACT.mirror is None
 

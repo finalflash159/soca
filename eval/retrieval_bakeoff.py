@@ -125,9 +125,7 @@ class Bm25Ranker:
         self._retriever.index(tokenized, show_progress=False)
         scores = self._retriever.scores
         self._artifact_bytes = sum(
-            value.nbytes
-            for value in scores.values()
-            if isinstance(value, np.ndarray)
+            value.nbytes for value in scores.values() if isinstance(value, np.ndarray)
         )
 
     @property
@@ -280,9 +278,7 @@ class LinearHybridRanker:
 
 class CrossEncoderScorer:
     def __init__(self, candidate: str, *, batch_size: int) -> None:
-        model_root = (
-            Path.home() / ".local" / "share" / "soca" / "models" / "eval" / candidate
-        )
+        model_root = Path.home() / ".local" / "share" / "soca" / "models" / "eval" / candidate
         if not model_root.is_dir():
             raise FileNotFoundError(f"reranker is not provisioned at {model_root}")
         from sentence_transformers import CrossEncoder
@@ -465,9 +461,7 @@ def select_query_ids(
     judged = tuple(
         sorted(
             qrels,
-            key=lambda query_id: hashlib.sha256(
-                f"{seed}\0{query_id}".encode()
-            ).digest(),
+            key=lambda query_id: hashlib.sha256(f"{seed}\0{query_id}".encode()).digest(),
         )
     )
     if limit is None:
@@ -489,8 +483,7 @@ def ndcg_at_k(
     ]
     ideal_scores = sorted(judgments.values(), reverse=True)[:k]
     ideal = sum(
-        (2**score - 1) / math.log2(rank + 1)
-        for rank, score in enumerate(ideal_scores, start=1)
+        (2**score - 1) / math.log2(rank + 1) for rank, score in enumerate(ideal_scores, start=1)
     )
     return sum(gains) / ideal if ideal else 0.0
 
@@ -534,18 +527,10 @@ def summarize_measurements(
         raise ValueError("retrieval measurements must not be empty")
     latencies = [sample.latency_ms for sample in measurements]
     return {
-        "recall_at_5": statistics.fmean(
-            sample.recall_at_5 for sample in measurements
-        ),
-        "mrr_at_10": statistics.fmean(
-            sample.reciprocal_rank_at_10 for sample in measurements
-        ),
-        "ndcg_at_10": statistics.fmean(
-            sample.ndcg_at_10 for sample in measurements
-        ),
-        "precision_at_3": statistics.fmean(
-            sample.precision_at_3 for sample in measurements
-        ),
+        "recall_at_5": statistics.fmean(sample.recall_at_5 for sample in measurements),
+        "mrr_at_10": statistics.fmean(sample.reciprocal_rank_at_10 for sample in measurements),
+        "ndcg_at_10": statistics.fmean(sample.ndcg_at_10 for sample in measurements),
+        "precision_at_3": statistics.fmean(sample.precision_at_3 for sample in measurements),
         "latency_mean_ms": statistics.fmean(latencies),
         "latency_p50_ms": _percentile(latencies, 0.50),
         "latency_p95_ms": _percentile(latencies, 0.95),
@@ -606,9 +591,7 @@ class RankerFactory:
         cached = self._rerankers.get(name)
         if cached is not None:
             return cached[0], cached[1], True
-        built = self._timed(
-            lambda: CrossEncoderScorer(name, batch_size=self._batch_size)
-        )
+        built = self._timed(lambda: CrossEncoderScorer(name, batch_size=self._batch_size))
         self._rerankers[name] = built
         return built[0], built[1], False
 
@@ -667,13 +650,9 @@ def evaluate_candidate(
     seed: int,
 ) -> dict[str, Any]:
     path_documents = {path: document_id for document_id, path in document_paths.items()}
-    chunk_documents = {
-        chunk.chunk_id: path_documents[chunk.document_path]
-        for chunk in chunks
-    }
+    chunk_documents = {chunk.chunk_id: path_documents[chunk.document_path] for chunk in chunks}
     print(
-        f"[{dataset.name}] build {spec.name}: "
-        f"{len(dataset.documents)} docs / {len(chunks)} chunks",
+        f"[{dataset.name}] build {spec.name}: {len(dataset.documents)} docs / {len(chunks)} chunks",
         flush=True,
     )
     started = time.perf_counter()
@@ -803,8 +782,7 @@ def main() -> int:
                 )
             except Exception as exc:
                 print(
-                    f"[{dataset.name}] {spec.name} failed: "
-                    f"{type(exc).__name__}: {exc}",
+                    f"[{dataset.name}] {spec.name} failed: {type(exc).__name__}: {exc}",
                     flush=True,
                 )
                 result = {
@@ -826,9 +804,7 @@ def main() -> int:
                 "sanitized_benchmark",
                 "private_release",
             ],
-            "observed_classes": sorted(
-                {str(result["dataset_class"]) for result in results}
-            ),
+            "observed_classes": sorted({str(result["dataset_class"]) for result in results}),
             "demo_smoke_present": False,
         },
         "config": {

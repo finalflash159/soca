@@ -268,7 +268,9 @@ def test_import_does_not_load_torch_or_upstream_modules():
         "assert 'viphoneme' not in sys.modules; "
         "assert 'vinorm' not in sys.modules"
     )
-    completed = subprocess.run([sys.executable, "-c", code], check=False, capture_output=True, text=True)
+    completed = subprocess.run(
+        [sys.executable, "-c", code], check=False, capture_output=True, text=True
+    )
     assert completed.returncode == 0, completed.stderr
 
 

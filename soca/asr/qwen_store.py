@@ -366,8 +366,7 @@ class QwenArtifactStore:
         actual_machine = machine or platform.machine()
         if (actual_system, actual_machine) != ("Darwin", "arm64"):
             raise UnsupportedArtifactPlatform(
-                f"Qwen ASR artifacts support Darwin/arm64, got "
-                f"{actual_system}/{actual_machine}"
+                f"Qwen ASR artifacts support Darwin/arm64, got {actual_system}/{actual_machine}"
             )
         if spec.runtime_lock_digest is None:
             raise WorkerRuntimeInvalid("artifact does not pin a worker runtime lock")
@@ -383,18 +382,12 @@ class QwenArtifactStore:
             _private_directory(self.root)
         except OSError as exc:
             raise ArtifactInvalid("artifact source or target store is unavailable") from exc
-        reusable = (
-            spec.total_bytes
-            if self.inspect(spec).state is ArtifactState.PROVISIONED
-            else 0
-        )
+        reusable = spec.total_bytes if self.inspect(spec).state is ArtifactState.PROVISIONED else 0
         staging = 0 if reusable else spec.total_bytes
         required = staging
         free = self._disk_free(self.root)
         if free < required:
-            raise InsufficientArtifactDisk(
-                f"artifact requires {required} free bytes, found {free}"
-            )
+            raise InsufficientArtifactDisk(f"artifact requires {required} free bytes, found {free}")
         return ArtifactPreflight(
             artifact_key=spec.key,
             platform=actual_system,
@@ -558,7 +551,9 @@ class QwenArtifactStore:
             self.verify(spec, deep=False)
         except (QwenStoreError, OSError, ValueError) as exc:
             return ArtifactInspection(spec.key, ArtifactState.INVALID, target, str(exc))
-        return ArtifactInspection(spec.key, ArtifactState.PROVISIONED, target, "quick identity verified")
+        return ArtifactInspection(
+            spec.key, ArtifactState.PROVISIONED, target, "quick identity verified"
+        )
 
     def gc(
         self,
@@ -567,7 +562,9 @@ class QwenArtifactStore:
         dry_run: bool = False,
         generation: str | None = None,
     ) -> tuple[Path, ...]:
-        active = {spec.model_path(self.root) for spec in specs if spec.model_path(self.root).exists()}
+        active = {
+            spec.model_path(self.root) for spec in specs if spec.model_path(self.root).exists()
+        }
         candidates: list[Path] = []
         for spec in specs:
             artifact_root = self.root / spec.key
@@ -587,7 +584,9 @@ class QwenArtifactStore:
             if dry_run:
                 return tuple(candidates)
             raise ArtifactInvalid("gc deletion requires an explicit generation")
-        if len(generation) != 40 or any(character not in "0123456789abcdef" for character in generation):
+        if len(generation) != 40 or any(
+            character not in "0123456789abcdef" for character in generation
+        ):
             raise ArtifactInvalid("gc generation must be a full immutable revision")
         selected = tuple(path for path in candidates if path.name == generation)
         if any(path.name == generation for path in active):
@@ -642,13 +641,9 @@ class QwenArtifactStore:
             raise ArtifactInvalid("artifact generation must not be a symlink")
         for path in root.rglob("*"):
             if path.is_symlink():
-                raise ArtifactInvalid(
-                    f"artifact tree contains a symlink: {path.relative_to(root)}"
-                )
+                raise ArtifactInvalid(f"artifact tree contains a symlink: {path.relative_to(root)}")
         actual = tuple(
-            path.relative_to(root).as_posix()
-            for path in sorted(root.rglob("*"))
-            if path.is_file()
+            path.relative_to(root).as_posix() for path in sorted(root.rglob("*")) if path.is_file()
         )
         expected_paths = tuple(entry.path for entry in spec.files)
         if actual != expected_paths:
@@ -657,7 +652,9 @@ class QwenArtifactStore:
             path = root / expected.path
             metadata = path.lstat()
             if path.is_symlink() or not stat.S_ISREG(metadata.st_mode):
-                raise ArtifactInvalid(f"artifact file must be regular and non-symlink: {expected.path}")
+                raise ArtifactInvalid(
+                    f"artifact file must be regular and non-symlink: {expected.path}"
+                )
             if metadata.st_size != expected.size:
                 raise ArtifactInvalid(f"artifact size mismatch: {expected.path}")
             if deep and _sha256(path) != expected.sha256:
@@ -704,7 +701,9 @@ class QwenArtifactStore:
 
     def _write_receipt(self, path: Path, receipt: ArtifactReceipt) -> None:
         temporary = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
-        encoded = (json.dumps(receipt.to_dict(), sort_keys=True, separators=(",", ":")) + "\n").encode()
+        encoded = (
+            json.dumps(receipt.to_dict(), sort_keys=True, separators=(",", ":")) + "\n"
+        ).encode()
         descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         try:
             with os.fdopen(descriptor, "wb") as stream:
@@ -753,8 +752,7 @@ class QwenArtifactStore:
                 # path, which made a whole-volume device change look like one
                 # tampered file.
                 raise ArtifactInvalid(
-                    f"artifact changed after activation: {expected.path} "
-                    f"({', '.join(changed)})"
+                    f"artifact changed after activation: {expected.path} ({', '.join(changed)})"
                 )
         return receipt
 
@@ -765,7 +763,11 @@ class QwenArtifactStore:
             payload = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             raise ArtifactInvalid("artifact receipt is missing or unreadable") from exc
-        if path.is_symlink() or not stat.S_ISREG(metadata.st_mode) or stat.S_IMODE(metadata.st_mode) & 0o077:
+        if (
+            path.is_symlink()
+            or not stat.S_ISREG(metadata.st_mode)
+            or stat.S_IMODE(metadata.st_mode) & 0o077
+        ):
             raise ArtifactInvalid("artifact receipt is not a private regular file")
         if not isinstance(payload, Mapping):
             raise ArtifactInvalid("artifact receipt must be a JSON object")
@@ -816,7 +818,9 @@ class QwenArtifactStore:
             )
         except (KeyError, TypeError, ValueError) as exc:
             raise ArtifactInvalid("artifact receipt fields are invalid") from exc
-        expected_source = spec.mirror if receipt.source_kind is ArtifactSourceKind.MIRROR else spec.upstream
+        expected_source = (
+            spec.mirror if receipt.source_kind is ArtifactSourceKind.MIRROR else spec.upstream
+        )
         # `model_path` is deliberately excluded, for the same reason as `st_dev`
         # and `st_ctime_ns` above: it names the location, not the bytes. The
         # expected side is derived from the store root, which honours
@@ -833,7 +837,8 @@ class QwenArtifactStore:
             or receipt.artifact_digest != spec.digest
             or receipt.runtime_lock_digest != spec.runtime_lock_digest
             or tuple(item.path for item in receipt.files) != tuple(item.path for item in spec.files)
-            or tuple(item.sha256 for item in receipt.files) != tuple(item.sha256 for item in spec.files)
+            or tuple(item.sha256 for item in receipt.files)
+            != tuple(item.sha256 for item in spec.files)
             or receipt.source != expected_source
         ):
             raise ArtifactInvalid("artifact receipt identity does not match the selected spec")

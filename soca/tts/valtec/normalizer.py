@@ -8,8 +8,16 @@ from functools import partial
 from .lexicon import TECHNICAL_SPEECH_FORMS, TechnicalSpeechForm
 
 DIGITS = {
-    "0": "không", "1": "một", "2": "hai", "3": "ba", "4": "bốn",
-    "5": "năm", "6": "sáu", "7": "bảy", "8": "tám", "9": "chín",
+    "0": "không",
+    "1": "một",
+    "2": "hai",
+    "3": "ba",
+    "4": "bốn",
+    "5": "năm",
+    "6": "sáu",
+    "7": "bảy",
+    "8": "tám",
+    "9": "chín",
 }
 GROUP_PREFIXES = ("", "nghìn", "triệu")
 ORDINALS = {"1": "nhất", "2": "hai", "3": "ba", "4": "tư", "5": "năm"}
@@ -124,9 +132,7 @@ def _spoken_numeric(raw: str) -> str:
 
 
 def _convert_dates(text: str) -> str:
-    full_pattern = re.compile(
-        r"(?:\bngày\s+)?(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b", re.IGNORECASE
-    )
+    full_pattern = re.compile(r"(?:\bngày\s+)?(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b", re.IGNORECASE)
 
     def replace_full(match: re.Match[str]) -> str:
         day, month, year = (int(match.group(index)) for index in (1, 2, 3))
@@ -240,10 +246,7 @@ def _convert_ratios(text: str) -> str:
     )
 
     return pattern.sub(
-        lambda match: (
-            f"{_spoken_numeric(match.group(1))} trên "
-            f"{_spoken_numeric(match.group(2))}"
-        ),
+        lambda match: f"{_spoken_numeric(match.group(1))} trên {_spoken_numeric(match.group(2))}",
         text,
     )
 
@@ -340,7 +343,9 @@ class ValtecTextNormalizer:
         normalized = re.sub(r"[*~`^]", "", normalized)
         normalized = re.sub(
             r"\b(\d{4})\s*-\s*(\d{4})\b",
-            lambda match: f"{number_to_words(match.group(1))} đến {number_to_words(match.group(2))}",
+            lambda match: (
+                f"{number_to_words(match.group(1))} đến {number_to_words(match.group(2))}"
+            ),
             normalized,
         )
         normalized = _convert_dates(normalized)

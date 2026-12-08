@@ -105,9 +105,7 @@ class LlmSettings:
     def with_model(self, model_id: str) -> LlmSettings:
         return replace(self, model_id=model_id)
 
-    def with_remote_data_collection(
-        self, policy: RemoteDataCollection
-    ) -> LlmSettings:
+    def with_remote_data_collection(self, policy: RemoteDataCollection) -> LlmSettings:
         return replace(self, remote_data_collection=policy)
 
     def with_generation(

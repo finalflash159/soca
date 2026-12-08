@@ -557,9 +557,7 @@ def stream_text_answer(
     validated answer exists. Either way the terminal only ever shows text that
     has passed the output guardrail.
     """
-    stream = cast(
-        Callable[..., Iterable[Any]], getattr(runtime, "stream_text_turn", None)
-    )
+    stream = cast(Callable[..., Iterable[Any]], getattr(runtime, "stream_text_turn", None))
     if not callable(stream):
         raise TypeError("text runtime must implement stream_text_turn")
     console.print(RichText(f"{ICON.BIRD} ", style=st(f"bold {ACCENT}")), end="")

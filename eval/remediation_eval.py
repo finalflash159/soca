@@ -171,9 +171,7 @@ def build_dataset_manifest(
             "quality_suite": True,
             "dataset_count": len(paths),
             "corpus_count": len(resolved_corpus_roots),
-            "suite_kinds": dict(
-                sorted(Counter(case.suite_kind for case in all_cases).items())
-            ),
+            "suite_kinds": dict(sorted(Counter(case.suite_kind for case in all_cases).items())),
         },
         ignored_untracked_paths=ignored_untracked_paths,
     )

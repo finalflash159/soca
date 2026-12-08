@@ -38,9 +38,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 VOICES = ("NF", "SF", "NM1", "SM", "NM2")
 REQUIRED_ISSUES = ("#1", "#2", "#3", "#4", "#6")
 PARITY_TEXT = "Nghỉ ngơi rồi khuyến nghị tiếp nhé."
-LISTENING_TEXT = (
-    "Xin chào, mình là SoCa. Hôm nay bạn muốn mình hỗ trợ gì?"
-)
+LISTENING_TEXT = "Xin chào, mình là SoCa. Hôm nay bạn muốn mình hỗ trợ gì?"
 PARITY_COSINE_MIN = 0.99
 GATE_TEST_FILES = (
     "tests/test_valtec_g2p.py",
@@ -72,9 +70,13 @@ class VoiceParity:
 
 def _normalize_for_cer(text: str) -> str:
     text = unicodedata.normalize("NFC", text).lower()
-    text = re.sub(r"[^\w\sàáảãạăắằẳẵặâấầẩẫậèéẻẽẹêếềểễệ"
-                  r"ìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữự"
-                  r"ỳýỷỹỵđ]", " ", text)
+    text = re.sub(
+        r"[^\w\sàáảãạăắằẳẵặâấầẩẫậèéẻẽẹêếềểễệ"
+        r"ìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữự"
+        r"ỳýỷỹỵđ]",
+        " ",
+        text,
+    )
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -91,9 +93,7 @@ def _cer(reference: str, hypothesis: str) -> float:
         current = [i]
         for j, hyp_char in enumerate(hypothesis, start=1):
             cost = 0 if ref_char == hyp_char else 1
-            current.append(
-                min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost)
-            )
+            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost))
         previous = current
     return previous[-1] / len(reference)
 
@@ -127,9 +127,7 @@ def _build_engine(
     chunking: bool,
     parity_mode: bool,
 ) -> ValtecOnnxTTS:
-    artifacts = resolve_valtec_onnx_artifacts(
-        artifact_root, variant=variant, allow_candidate=True
-    )
+    artifacts = resolve_valtec_onnx_artifacts(artifact_root, variant=variant, allow_candidate=True)
     frontend = ValtecVietnameseFrontend.from_artifacts(artifacts)
     kwargs: dict[str, Any] = {
         "artifact_root": artifact_root,
@@ -151,15 +149,9 @@ def run_parity(
     audio_dir: Path,
 ) -> tuple[list[VoiceParity], dict[str, VoiceParity]]:
     """Torch-vs-ONNX parity for every voice on the fp32 candidate."""
-    engine = _build_engine(
-        artifact_root, "fp32", chunking=False, parity_mode=True
-    )
-    listening_engine = _build_engine(
-        artifact_root, "fp32", chunking=True, parity_mode=False
-    )
-    artifacts = resolve_valtec_onnx_artifacts(
-        artifact_root, variant="fp32", allow_candidate=True
-    )
+    engine = _build_engine(artifact_root, "fp32", chunking=False, parity_mode=True)
+    listening_engine = _build_engine(artifact_root, "fp32", chunking=True, parity_mode=False)
+    artifacts = resolve_valtec_onnx_artifacts(artifact_root, variant="fp32", allow_candidate=True)
     frontend = ValtecVietnameseFrontend.from_artifacts(artifacts)
     model_inputs = frontend.prepare(PARITY_TEXT)
 
@@ -209,14 +201,10 @@ def run_int8_parity(
     config: Path,
 ) -> VoiceParity:
     """Single-voice (NF) int8 parity to score the mixed-precision variant."""
-    artifacts = resolve_valtec_onnx_artifacts(
-        artifact_root, variant="int8", allow_candidate=True
-    )
+    artifacts = resolve_valtec_onnx_artifacts(artifact_root, variant="int8", allow_candidate=True)
     frontend = ValtecVietnameseFrontend.from_artifacts(artifacts)
     model_inputs = frontend.prepare(PARITY_TEXT)
-    engine = _build_engine(
-        artifact_root, "int8", chunking=False, parity_mode=True
-    )
+    engine = _build_engine(artifact_root, "int8", chunking=False, parity_mode=True)
     speaker_id = artifacts.voice_map["NF"]
     torch_result = synthesize_torch_reference(
         model_inputs,
@@ -304,6 +292,7 @@ def asr_loopback(
 
 def run_gate_tests() -> tuple[bool, bool]:
     """Run the Valtec unit suite; returns (pytest_ok, g2p_golden_ok)."""
+
     def _run(files: list[str]) -> bool:
         completed = subprocess.run(
             [sys.executable, "-m", "pytest", *files, "-q"],
@@ -363,15 +352,12 @@ def main(argv: list[str] | None = None) -> int:
     int8_block: dict[str, Any] | None = None
     if not args.skip_int8:
         print("[2/5] int8 parity (NF) + speedup", flush=True)
-        int8_parity = run_int8_parity(
-            args.artifact_root, checkpoint=checkpoint, config=config
-        )
+        int8_parity = run_int8_parity(args.artifact_root, checkpoint=checkpoint, config=config)
     else:
         int8_parity = None
 
     print(
-        f"[3/5] Benchmark fp32/int8 "
-        f"({len(bench_prompts)} prompts x{args.bench_repeats})",
+        f"[3/5] Benchmark fp32/int8 ({len(bench_prompts)} prompts x{args.bench_repeats})",
         flush=True,
     )
     fp32_latency, fp32_rtf, int8_median = benchmark(
@@ -387,8 +373,7 @@ def main(argv: list[str] | None = None) -> int:
         }
 
     print(
-        f"[4/5] ASR loopback via {args.asr_model} "
-        f"({len(loopback_prompts)} prompts)",
+        f"[4/5] ASR loopback via {args.asr_model} ({len(loopback_prompts)} prompts)",
         flush=True,
     )
     mean_cer, loopback_rows = asr_loopback(

@@ -146,9 +146,7 @@ def test_context_window_matrix_keeps_required_input_and_clamps_output(
     )
 
     required_ids = {"system", "goal", "current_input"}
-    included_ids = {
-        item.component_id for item in manifest.components if item.included
-    }
+    included_ids = {item.component_id for item in manifest.components if item.included}
     assert required_ids <= included_ids
     assert manifest.effective_output_tokens <= 4_096
     assert manifest.prompt_tokens <= manifest.input_budget_tokens

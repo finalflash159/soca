@@ -4,6 +4,7 @@ Core (`soca/core/usage.py`) only builds the numbers; this module turns them into
 Rich output for `soca ask/chat/voice --usage`. Keeping rendering here means core
 never imports Rich.
 """
+
 from __future__ import annotations
 
 from rich.console import Console

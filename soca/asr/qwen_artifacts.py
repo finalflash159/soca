@@ -53,7 +53,12 @@ def _is_lower_hex(value: str, length: int) -> bool:
 def _validate_stable_key(value: str) -> None:
     if not value or value[0] == "_" or value[-1] == "_":
         raise QwenArtifactManifestError("artifact key must be a stable lowercase identifier")
-    if any(not (character.isascii() and (character.islower() or character.isdigit() or character == "_")) for character in value):
+    if any(
+        not (
+            character.isascii() and (character.islower() or character.isdigit() or character == "_")
+        )
+        for character in value
+    ):
         raise QwenArtifactManifestError("artifact key must be a stable lowercase identifier")
 
 
@@ -64,7 +69,9 @@ class ArtifactSource:
 
     def __post_init__(self) -> None:
         components = self.repo_id.split("/")
-        if len(components) != 2 or any(not component or component in {".", ".."} for component in components):
+        if len(components) != 2 or any(
+            not component or component in {".", ".."} for component in components
+        ):
             raise QwenArtifactManifestError("artifact repo_id must be an owner/repository pair")
         if not _is_lower_hex(self.revision, 40):
             raise QwenArtifactManifestError("artifact revision must be an immutable commit SHA")
@@ -234,20 +241,14 @@ def validate_private_receipt(path: Path) -> None:
 def validate_local_model_directory(path: Path) -> Path:
     target = path.expanduser()
     if not target.is_absolute() or ".." in target.parts:
-        raise QwenArtifactPathError(
-            "Qwen model path must be absolute without traversal"
-        )
+        raise QwenArtifactPathError("Qwen model path must be absolute without traversal")
     try:
         for component in (target, *target.parents):
             metadata = component.lstat()
             if stat.S_ISLNK(metadata.st_mode):
-                raise QwenArtifactPathError(
-                    f"Qwen model path contains a symlink: {component}"
-                )
+                raise QwenArtifactPathError(f"Qwen model path contains a symlink: {component}")
         if not stat.S_ISDIR(target.lstat().st_mode):
-            raise QwenArtifactPathError(
-                "Qwen model path must be a local directory"
-            )
+            raise QwenArtifactPathError("Qwen model path must be a local directory")
     except FileNotFoundError as exc:
         raise QwenArtifactPathError("Qwen model path does not exist") from exc
     except OSError as exc:
@@ -327,10 +328,7 @@ def decode_artifact_manifest(payload: object) -> QwenASRArtifactSpec:
     )
     _require_exact_keys(manifest, expected_keys, "artifact manifest")
     schema_version = manifest.get("schema_version")
-    if (
-        isinstance(schema_version, bool)
-        or schema_version != ARTIFACT_MANIFEST_SCHEMA_VERSION
-    ):
+    if isinstance(schema_version, bool) or schema_version != ARTIFACT_MANIFEST_SCHEMA_VERSION:
         raise QwenArtifactSchemaError("unsupported Qwen ASR artifact manifest schema")
     raw_files = manifest.get("files")
     if not isinstance(raw_files, list):
@@ -363,7 +361,9 @@ def _load_builtin_manifest(filename: str) -> QwenASRArtifactSpec:
     try:
         payload = json.loads(resource.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        raise QwenArtifactManifestError(f"cannot load packaged artifact manifest: {filename}") from exc
+        raise QwenArtifactManifestError(
+            f"cannot load packaged artifact manifest: {filename}"
+        ) from exc
     return decode_artifact_manifest(payload)
 
 

@@ -42,7 +42,9 @@ def load_dataset(path: Path) -> tuple[dict[str, Any], ...]:
                 or not row["query"].strip()
                 or not isinstance(answerable, bool)
                 or not isinstance(relevant, list)
-                or any(not isinstance(path, str) or not path.startswith("wiki/") for path in relevant)
+                or any(
+                    not isinstance(path, str) or not path.startswith("wiki/") for path in relevant
+                )
                 or (answerable and not relevant)
                 or (not answerable and relevant)
             ):
@@ -125,9 +127,7 @@ def run_benchmark(
                 }
             )
     answerable = [
-        (row, record)
-        for row, record in zip(rows, records, strict=True)
-        if row["answerable"]
+        (row, record) for row, record in zip(rows, records, strict=True) if row["answerable"]
     ]
     unanswerable = [
         record for row, record in zip(rows, records, strict=True) if not row["answerable"]
@@ -142,7 +142,11 @@ def run_benchmark(
     )
     false_evidence = sum(bool(record["accepted_paths"]) for record in unanswerable)
     latencies = sorted(float(record["latency_ms"]) for record in records)
-    p95 = latencies[min(len(latencies) - 1, math.ceil(len(latencies) * 0.95) - 1)] if latencies else 0.0
+    p95 = (
+        latencies[min(len(latencies) - 1, math.ceil(len(latencies) * 0.95) - 1)]
+        if latencies
+        else 0.0
+    )
     warm_latencies = sorted(float(record["latency_ms"]) for record in records[1:])
     warm_p95 = (
         warm_latencies[min(len(warm_latencies) - 1, math.ceil(len(warm_latencies) * 0.95) - 1)]
@@ -171,10 +175,16 @@ def run_benchmark(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Evaluate retrieval grounding/abstention over a labelled vault.")
+    parser = argparse.ArgumentParser(
+        description="Evaluate retrieval grounding/abstention over a labelled vault."
+    )
     parser.add_argument("--vault", type=Path, required=True)
     parser.add_argument("--dataset", type=Path, required=True)
-    parser.add_argument("--variant", choices=("cached_sparse", "chunk_sparse", "dense", "hybrid"), default="cached_sparse")
+    parser.add_argument(
+        "--variant",
+        choices=("cached_sparse", "chunk_sparse", "dense", "hybrid"),
+        default="cached_sparse",
+    )
     parser.add_argument(
         "--backend",
         choices=("fastembed", "model2vec", "aiteamvn_v2", "bge_m3"),
@@ -191,7 +201,9 @@ def main() -> int:
         index_home=args.index_home,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     os.chmod(args.output, 0o600)
     return 0
 

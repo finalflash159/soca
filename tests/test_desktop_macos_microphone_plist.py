@@ -36,9 +36,7 @@ def test_macos_workflows_verify_the_literal_entitlement_key() -> None:
 
     root = Path(__file__).resolve().parents[1]
     for workflow_name in ("desktop-package.yml", "desktop-release.yml"):
-        workflow = (root / ".github" / "workflows" / workflow_name).read_text(
-            encoding="utf-8"
-        )
+        workflow = (root / ".github" / "workflows" / workflow_name).read_text(encoding="utf-8")
         assert "PlistBuddy" in workflow
         assert "Print :com.apple.security.device.audio-input" in workflow
         assert "plutil -extract com.apple.security.device.audio-input" not in workflow

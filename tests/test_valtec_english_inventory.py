@@ -4,6 +4,7 @@ The norm floor is derived from MeloTTS's normal(0, 192**-0.5) init: untrained
 rows sit around ~0.43, trained rows drift above 1.0. See
 zplan/tts_foreign_g2p_fix_plan.vi.md §2.
 """
+
 from __future__ import annotations
 
 import json

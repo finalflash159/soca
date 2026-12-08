@@ -54,8 +54,7 @@ def test_select_avoids_recently_used_variant() -> None:
 def test_select_falls_back_when_all_variants_recent() -> None:
     catalog = default_repair_catalog()
     ids = tuple(
-        f"no_input.attempt_1#{i}"
-        for i in range(len(catalog._slots["no_input.attempt_1"].variants))
+        f"no_input.attempt_1#{i}" for i in range(len(catalog._slots["no_input.attempt_1"].variants))
     )
     choice = catalog.select(RepairKind.NO_INPUT, "attempt_1", rng=Random(1), recent_ids=ids)
     # Exhausted history must still return a valid variant, not crash.
@@ -112,7 +111,9 @@ def test_pipeline_with_catalog_uses_varied_repair_text() -> None:
 
 
 def test_pipeline_without_catalog_loads_canonical_catalog() -> None:
-    pipeline = VoicePipeline(asr=FakeASR("", rejection_reason="no_speech"), llm=SpyLLM(), tts=SpyTTS())
+    pipeline = VoicePipeline(
+        asr=FakeASR("", rejection_reason="no_speech"), llm=SpyLLM(), tts=SpyTTS()
+    )
     result = pipeline.turn(np.zeros(16000, dtype=np.float32))
     assert result.response_text
 
@@ -183,18 +184,31 @@ def test_plan_no_reply_ladder_when_waiting() -> None:
     # Quiet below the first threshold: stay silent.
     assert plan_no_reply(10_000, expects_response=True, attempts_fired=0, timings=timings) is None
     # Follow-ups are spaced five minutes apart and capped at three.
-    assert plan_no_reply(300_000, expects_response=True, attempts_fired=0, timings=timings) == "no_reply_1"
+    assert (
+        plan_no_reply(300_000, expects_response=True, attempts_fired=0, timings=timings)
+        == "no_reply_1"
+    )
     assert plan_no_reply(300_000, expects_response=True, attempts_fired=1, timings=timings) is None
-    assert plan_no_reply(600_000, expects_response=True, attempts_fired=1, timings=timings) == "no_reply_2"
-    assert plan_no_reply(900_000, expects_response=True, attempts_fired=2, timings=timings) == "no_reply_3"
-    assert plan_no_reply(900_000, expects_response=True, attempts_fired=3, timings=timings) == "sleep"
+    assert (
+        plan_no_reply(600_000, expects_response=True, attempts_fired=1, timings=timings)
+        == "no_reply_2"
+    )
+    assert (
+        plan_no_reply(900_000, expects_response=True, attempts_fired=2, timings=timings)
+        == "no_reply_3"
+    )
+    assert (
+        plan_no_reply(900_000, expects_response=True, attempts_fired=3, timings=timings) == "sleep"
+    )
 
 
 def test_plan_no_reply_passive_silence_never_speaks() -> None:
     timings = RepairTimings()
     # Not waiting on the user: no follow-up until the long passive-sleep mark.
     assert plan_no_reply(60_000, expects_response=False, attempts_fired=0, timings=timings) is None
-    assert plan_no_reply(310_000, expects_response=False, attempts_fired=0, timings=timings) == "sleep"
+    assert (
+        plan_no_reply(310_000, expects_response=False, attempts_fired=0, timings=timings) == "sleep"
+    )
 
 
 def test_passive_silence_policy_spaces_callouts_and_caps_them() -> None:

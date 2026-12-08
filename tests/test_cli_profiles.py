@@ -60,7 +60,9 @@ def test_profiles_command_surfaces_global_validation_errors(monkeypatch) -> None
     # mark the profile table invalid instead of being silently dropped.
     monkeypatch.setattr(
         "soca.app.profiles.validate_voice_runtime_profiles",
-        lambda: ["runtime profiles must contain exactly ['qwen-release'], got ['qwen-release', 'extra']"],
+        lambda: [
+            "runtime profiles must contain exactly ['qwen-release'], got ['qwen-release', 'extra']"
+        ],
     )
 
     result = CliRunner().invoke(main, ["profiles"])

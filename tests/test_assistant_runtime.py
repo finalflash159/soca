@@ -732,10 +732,7 @@ def test_exact_knowledge_read_is_not_retruncated_as_a_search_snippet() -> None:
                 path="wiki/life/weekly.md",
                 title="Weekly",
                 text=(
-                    "# Weekly\n\n"
-                    + ("completed context " * 80)
-                    + "\n\n## Unfinished\n"
-                    + marker
+                    "# Weekly\n\n" + ("completed context " * 80) + "\n\n## Unfinished\n" + marker
                 ),
             )
 
@@ -744,9 +741,7 @@ def test_exact_knowledge_read_is_not_retruncated_as_a_search_snippet() -> None:
     runtime = AssistantRuntime(
         llm=llm,
         tool_runtime=ToolRuntime([KnowledgeReadTool(source, max_chars=8_000)]),
-        tool_router=StaticToolRouter(
-            ToolCall("knowledge.read", {"path": "wiki/life/weekly.md"})
-        ),
+        tool_router=StaticToolRouter(ToolCall("knowledge.read", {"path": "wiki/life/weekly.md"})),
         knowledge_builder=KnowledgeContextBuilder(
             source,
             max_chars=4_000,
@@ -754,9 +749,7 @@ def test_exact_knowledge_read_is_not_retruncated_as_a_search_snippet() -> None:
         ),
     )
 
-    result = runtime.run_text_turn(
-        "Những việc chưa hoàn tất trong wiki/life/weekly.md là gì?"
-    )
+    result = runtime.run_text_turn("Những việc chưa hoàn tất trong wiki/life/weekly.md là gì?")
 
     assert result.route == RuntimeRoute.KNOWLEDGE_LLM
     assert marker in llm.calls[0]["user_msg"]
@@ -1040,17 +1033,13 @@ def test_goal_completion_preserves_all_pages_of_a_bounded_exact_read() -> None:
     llm = SpyLLM(text="Đã kiểm tra toàn bộ tài liệu [K1] [K2] [K3].")
     runtime = AssistantRuntime(
         llm=llm,
-        tool_runtime=ToolRuntime(
-            [KnowledgeReadTool(source, max_chars=8_000, max_lines=100)]
-        ),
+        tool_runtime=ToolRuntime([KnowledgeReadTool(source, max_chars=8_000, max_lines=100)]),
         tool_router=router,
         knowledge_builder=KnowledgeContextBuilder(source, max_chars=32_000),
         options=RuntimeOptions(),
     )
 
-    result = runtime.run_text_turn(
-        "Kiểm tra toàn bộ tài liệu wiki/learning/long.md"
-    )
+    result = runtime.run_text_turn("Kiểm tra toàn bộ tài liệu wiki/learning/long.md")
     prompt = llm.calls[0]["user_msg"]
 
     assert "1: line payload 1" in prompt

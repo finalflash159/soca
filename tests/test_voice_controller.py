@@ -347,8 +347,7 @@ def test_voice_monitor_passive_silence_waits_before_calling_out() -> None:
     assert "repair" not in event_types
 
 
-def test_voice_monitor_passive_silence_waits_five_minutes_and_stops_after_three_callouts(
-) -> None:
+def test_voice_monitor_passive_silence_waits_five_minutes_and_stops_after_three_callouts() -> None:
     config = make_config()
     fake_tts = FakeTTS()
     fake_player = FakeAudioSink()

@@ -116,7 +116,9 @@ def _predict(
         source_scores: dict[str, float] = {}
         for index in groups[top_name]:
             for source in examples[index].get("sources", []):
-                source_scores[source] = max(source_scores.get(source, -1.0), float(raw_scores[index]))
+                source_scores[source] = max(
+                    source_scores.get(source, -1.0), float(raw_scores[index])
+                )
         if source_scores:
             best_source_score = max(source_scores.values())
             base["sources"] = sorted(
@@ -189,10 +191,13 @@ def run(
                 "routing_mean_ms": (time.perf_counter() - started) * 1000 / len(rows),
                 "disposition_accuracy": sum(
                     row["disposition"] == captured[row["id"]]["disposition"] for row in rows
-                ) / len(rows),
+                )
+                / len(rows),
                 "source_exact_accuracy": sum(
-                    set(row.get("sources", [])) == set(captured[row["id"]].get("sources", [])) for row in rows
-                ) / len(rows),
+                    set(row.get("sources", [])) == set(captured[row["id"]].get("sources", []))
+                    for row in rows
+                )
+                / len(rows),
                 "tool_metrics": _score_tools(rows, captured),
                 "by_split": _score_splits(rows, captured),
                 "by_family": _score_families(rows, captured),

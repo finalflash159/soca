@@ -26,8 +26,11 @@ class _StubBackend:
 
 def _g2p(sid: dict[str, int], backend: object | None) -> PortableVietnameseG2P:
     return PortableVietnameseG2P(
-        symbol_to_id=sid, language_id=7, tone_offset=16,
-        add_blank=False, foreign_g2p=backend,  # type: ignore[arg-type]
+        symbol_to_id=sid,
+        language_id=7,
+        tone_offset=16,
+        add_blank=False,
+        foreign_g2p=backend,  # type: ignore[arg-type]
     )
 
 
@@ -92,7 +95,10 @@ def test_pronunciation_override_beats_the_cmu_dictionary() -> None:
     plain = _g2p(sid, None).convert("cache")
 
     overridden = PortableVietnameseG2P(
-        symbol_to_id=sid, language_id=7, tone_offset=16, add_blank=False,
+        symbol_to_id=sid,
+        language_id=7,
+        tone_offset=16,
+        add_blank=False,
         pronunciation_overrides={"cache": "kæʃ"},
     ).convert("cache")
 
@@ -108,9 +114,14 @@ def test_pronunciation_overrides_default_to_empty_and_change_nothing() -> None:
     assert (
         _g2p(sid, None).convert("cache").phone_ids
         == PortableVietnameseG2P(
-            symbol_to_id=sid, language_id=7, tone_offset=16, add_blank=False,
+            symbol_to_id=sid,
+            language_id=7,
+            tone_offset=16,
+            add_blank=False,
             pronunciation_overrides={},
-        ).convert("cache").phone_ids
+        )
+        .convert("cache")
+        .phone_ids
     )
 
 
@@ -135,14 +146,10 @@ def test_embedding_uses_native_speech_form_instead_of_foreign_lexicon() -> None:
     assert TECHNICAL_SPEECH_FORMS["scaling"].spoken == "sờ cê lình"
     assert TECHNICAL_SPEECH_FORMS["activation"].spoken == "ắc ti vây sần"
     assert TECHNICAL_SPEECH_FORMS["sparsity"].spoken == "sờ pác si ti"
-    assert TECHNICAL_SPEECH_FORMS["interpretability"].spoken == (
-        "in tơ pờ rơ tơ bi li ti"
-    )
+    assert TECHNICAL_SPEECH_FORMS["interpretability"].spoken == ("in tơ pờ rơ tơ bi li ti")
     assert TECHNICAL_SPEECH_FORMS["factuality"].spoken == "phác chu a li ti"
     assert TECHNICAL_SPEECH_FORMS["recompute"].spoken == "ri cầm piut"
-    assert TECHNICAL_SPEECH_FORMS["err_connection_reset"].spoken == (
-        "lỗi kết nối bị ngắt"
-    )
+    assert TECHNICAL_SPEECH_FORMS["err_connection_reset"].spoken == ("lỗi kết nối bị ngắt")
     assert TECHNICAL_SPEECH_FORMS["remote"].spoken == "ri mốt"
     assert TECHNICAL_SPEECH_FORMS["remote"].pause_after
     assert TECHNICAL_SPEECH_FORMS["transformer"].spoken == "trăn phơ mơ"

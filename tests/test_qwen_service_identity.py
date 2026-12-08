@@ -117,9 +117,7 @@ def test_launch_rejects_model_path_with_symlink_ancestor(tmp_path: Path) -> None
     linked_parent.symlink_to(real_parent, target_is_directory=True)
 
     with pytest.raises(QwenServiceIdentityError, match="contains a symlink"):
-        QwenServiceLaunch.for_provisioning(
-            QWEN_RELEASE_ARTIFACT, linked_parent / "model"
-        )
+        QwenServiceLaunch.for_provisioning(QWEN_RELEASE_ARTIFACT, linked_parent / "model")
 
 
 def test_active_launch_requires_matching_receipt_and_absolute_local_path(

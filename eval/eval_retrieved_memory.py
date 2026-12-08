@@ -41,7 +41,9 @@ def evaluate(vault: Path, cases_path: Path, *, limit: int | None = None) -> dict
         include_globs=("memory/**/*.md",),
         config=RetrievalConfig(mode="chunk_sparse"),
     )
-    retrieved = RetrievedMemory(source, core, config=RetrievedMemoryConfig(top_k=3, max_chars=2_200))
+    retrieved = RetrievedMemory(
+        source, core, config=RetrievedMemoryConfig(top_k=3, max_chars=2_200)
+    )
     samples: list[dict[str, float | bool]] = []
     try:
         for case in cases:
@@ -117,7 +119,9 @@ def evaluate_answers(
                     include_globs=("memory/**/*.md",),
                     config=RetrievalConfig(mode=mode),
                 )
-                retrieved = RetrievedMemory(source, core, config=RetrievedMemoryConfig(top_k=3, max_chars=2_200))
+                retrieved = RetrievedMemory(
+                    source, core, config=RetrievedMemoryConfig(top_k=3, max_chars=2_200)
+                )
                 source_cache[variant] = retrieved
             else:
                 raise ValueError(f"unknown answer variant: {variant}")
@@ -126,19 +130,31 @@ def evaluate_answers(
             for _ in range(repetitions):
                 for case in cases:
                     started = time.perf_counter()
-                    context = core.read_core() if retrieved is None else retrieved.retrieve_archive(str(case["query"])).text
+                    context = (
+                        core.read_core()
+                        if retrieved is None
+                        else retrieved.retrieve_archive(str(case["query"])).text
+                    )
                     prompt = (
                         "Answer the question using only the retrieved memory. "
                         "If the memory does not contain the answer, say unknown.\n"
                         f"Question: {case['query']}\nMemory:\n{context}"
                     )
-                    answer = llm.generate(prompt, max_tokens=64, temperature=0.0, top_p=1.0, inject_persona=False)
+                    answer = llm.generate(
+                        prompt, max_tokens=64, temperature=0.0, top_p=1.0, inject_persona=False
+                    )
                     text = answer.text.casefold()
-                    expected = tuple(str(item).casefold() for item in case.get("expected_contains", ()))
-                    forbidden = tuple(str(item).casefold() for item in case.get("forbidden_contains", ()))
+                    expected = tuple(
+                        str(item).casefold() for item in case.get("expected_contains", ())
+                    )
+                    forbidden = tuple(
+                        str(item).casefold() for item in case.get("forbidden_contains", ())
+                    )
                     samples.append(
                         {
-                            "correct": int(bool(expected) and all(item in text for item in expected)),
+                            "correct": int(
+                                bool(expected) and all(item in text for item in expected)
+                            ),
                             "forbidden": int(any(item in text for item in forbidden)),
                             "prompt_tokens": answer.n_prompt_tokens,
                             "completion_tokens": answer.n_completion_tokens,
@@ -155,8 +171,11 @@ def evaluate_answers(
                 "completion_tokens": int(sum(sample["completion_tokens"] for sample in samples)),
                 "latency_mean_ms": mean(float(sample["latency_ms"]) for sample in samples),
                 "estimated_cost_usd": (
-                    (sum(sample["prompt_tokens"] for sample in samples) * (prompt_cost or 0.0)
-                     + sum(sample["completion_tokens"] for sample in samples) * (completion_cost or 0.0))
+                    (
+                        sum(sample["prompt_tokens"] for sample in samples) * (prompt_cost or 0.0)
+                        + sum(sample["completion_tokens"] for sample in samples)
+                        * (completion_cost or 0.0)
+                    )
                     / 1_000_000
                     if prompt_cost is not None and completion_cost is not None
                     else -1.0

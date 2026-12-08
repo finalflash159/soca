@@ -30,11 +30,38 @@ ENGLISH_IPA_REWRITE = str.maketrans({"ʧ": "tʃ", "ʤ": "dʒ", "ɚ": "ə", "ɝ":
 # Upstream viphoneme spells OOV tokens letter by letter with these Vietnamese
 # letter names instead of feeding UNK embeddings into the acoustic model.
 LETTER_NAMES = {
-    "a": "ây", "ă": "á", "â": "ớ", "b": "bi", "c": "si", "d": "đi", "đ": "đê",
-    "e": "i", "ê": "ê", "f": "ép", "g": "gờ", "h": "ếch", "i": "ai",
-    "j": "giây", "k": "cây", "l": "eo", "m": "em", "n": "en", "o": "âu",
-    "ô": "ô", "ơ": "ơ", "p": "pi", "q": "kiu", "r": "a", "s": "ét", "t": "ti",
-    "u": "diu", "ư": "ư", "v": "vi", "w": "đắp liu", "x": "ít", "y": "quai",
+    "a": "ây",
+    "ă": "á",
+    "â": "ớ",
+    "b": "bi",
+    "c": "si",
+    "d": "đi",
+    "đ": "đê",
+    "e": "i",
+    "ê": "ê",
+    "f": "ép",
+    "g": "gờ",
+    "h": "ếch",
+    "i": "ai",
+    "j": "giây",
+    "k": "cây",
+    "l": "eo",
+    "m": "em",
+    "n": "en",
+    "o": "âu",
+    "ô": "ô",
+    "ơ": "ơ",
+    "p": "pi",
+    "q": "kiu",
+    "r": "a",
+    "s": "ét",
+    "t": "ti",
+    "u": "diu",
+    "ư": "ư",
+    "v": "vi",
+    "w": "đắp liu",
+    "x": "ít",
+    "y": "quai",
     "z": "giét",
 }
 
@@ -64,8 +91,15 @@ def _load_tables(path: Path = TABLE_PATH) -> dict[str, dict[str, Any]]:
         raise ValueError("Unsupported Valtec G2P table schema")
     tables = payload.get("tables")
     expected = {
-        "onsets", "nuclei", "offglides", "onglides", "onoffglides",
-        "codas", "tones", "gi", "qu",
+        "onsets",
+        "nuclei",
+        "offglides",
+        "onglides",
+        "onoffglides",
+        "codas",
+        "tones",
+        "gi",
+        "qu",
     }
     if not isinstance(tables, dict) or set(tables) != expected:
         raise ValueError("Valtec G2P tables are incomplete")
@@ -189,9 +223,7 @@ class PortableVietnameseG2P:
         syllable = self._transcribe(word)
         if syllable.oov:
             return None
-        ids, unknown = self._tokenize_ipa(
-            f"{syllable.onset}{syllable.nucleus}{syllable.coda}"
-        )
+        ids, unknown = self._tokenize_ipa(f"{syllable.onset}{syllable.nucleus}{syllable.coda}")
         return ids, TONE_MAP.get(syllable.tone, 0), unknown
 
     def _english_segments(self, token: str) -> list[tuple[list[int], int, int, bool]] | None:
@@ -246,13 +278,14 @@ class PortableVietnameseG2P:
             foreign = self._foreign_segments(token)
             if foreign is not None:
                 return foreign
-        spelled = " ".join(
-            LETTER_NAMES.get(char, char) for char in token.lower()
-        ).split()
-        return cast(list[tuple[list[int], int, int, bool]], [
-            (*(self._syllable_segment(part) or ([self.symbol_to_id["UNK"]], 0, 1)), True)
-            for part in spelled
-        ])
+        spelled = " ".join(LETTER_NAMES.get(char, char) for char in token.lower()).split()
+        return cast(
+            list[tuple[list[int], int, int, bool]],
+            [
+                (*(self._syllable_segment(part) or ([self.symbol_to_id["UNK"]], 0, 1)), True)
+                for part in spelled
+            ],
+        )
 
     def convert(self, text: str) -> ValtecModelInputs:
         phone_ids: list[int] = [self.symbol_to_id["_"]]
@@ -274,11 +307,7 @@ class PortableVietnameseG2P:
         for token_index, token in enumerate(tokens):
             if token in PUNCTUATION:
                 spoken = PUNCTUATION_REMAP.get(token, token)
-                phone_id = (
-                    self.symbol_to_id.get(spoken)
-                    if spoken in SPOKEN_PUNCTUATION
-                    else None
-                )
+                phone_id = self.symbol_to_id.get(spoken) if spoken in SPOKEN_PUNCTUATION else None
                 if phone_id is None:
                     continue
                 phone_ids.append(phone_id)

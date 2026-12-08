@@ -139,11 +139,7 @@ class TailHoldingCrossfader:
 
         if self._tail is None:
             hold = self._hold_size(current)
-            self._tail = (
-                current[-hold:].copy()
-                if hold
-                else np.empty(0, dtype=np.float32)
-            )
+            self._tail = current[-hold:].copy() if hold else np.empty(0, dtype=np.float32)
             self.last_overlap_samples = 0
             return np.ascontiguousarray(
                 current[:-hold] if hold else current,
@@ -155,10 +151,7 @@ class TailHoldingCrossfader:
         self.last_overlap_samples = overlap
         if overlap:
             fade_out, next_fade_in = _fade_windows(overlap, self.curve)
-            mixed = (
-                previous_tail[-overlap:] * fade_out
-                + current[:overlap] * next_fade_in
-            )
+            mixed = previous_tail[-overlap:] * fade_out + current[:overlap] * next_fade_in
             prefix = previous_tail[:-overlap]
         else:
             prefix = previous_tail
@@ -166,22 +159,14 @@ class TailHoldingCrossfader:
 
         hold = self._hold_size(current)
         body_end = max(overlap, len(current) - hold)
-        self._tail = (
-            current[body_end:].copy()
-            if hold
-            else np.empty(0, dtype=np.float32)
-        )
+        self._tail = current[body_end:].copy() if hold else np.empty(0, dtype=np.float32)
         return np.ascontiguousarray(
             np.concatenate((prefix, mixed, current[overlap:body_end])),
             dtype=np.float32,
         )
 
     def finish(self, *, fade_out: bool = False) -> np.ndarray:
-        tail = (
-            self._tail
-            if self._tail is not None
-            else np.empty(0, dtype=np.float32)
-        )
+        tail = self._tail if self._tail is not None else np.empty(0, dtype=np.float32)
         self._tail = None
         self.last_overlap_samples = 0
         if fade_out and tail.size:

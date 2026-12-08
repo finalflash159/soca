@@ -85,7 +85,14 @@ def rerank_memory_hits(
             + resolved.importance_weight * importance
         )
         scored.append(MemoryHit(hit, MemoryScore(relevance, recency, importance, total)))
-    scored.sort(key=lambda item: (-item.score.total, -item.score.relevance, item.document.path, item.knowledge_hit.document.id))
+    scored.sort(
+        key=lambda item: (
+            -item.score.total,
+            -item.score.relevance,
+            item.document.path,
+            item.knowledge_hit.document.id,
+        )
+    )
     return tuple(scored[:top_k])
 
 

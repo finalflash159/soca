@@ -362,8 +362,7 @@ def test_evidence_completion_repairs_provider_shape_with_same_model() -> None:
         '{"status":"continue","handler":"knowledge.search",'
         '"arguments":{"query":"attention","path":"wiki/other.md"},'
         '"reason_code":"coverage_gap"}',
-        '{"status":"complete","handler":null,"arguments":{},'
-        '"reason_code":"covered"}',
+        '{"status":"complete","handler":null,"arguments":{},"reason_code":"covered"}',
     )
     router = LLMToolRouter(
         llm,
@@ -413,9 +412,7 @@ def test_llm_router_logs_manifest_provider_failure(
         raise OSError("catalog unavailable")
 
     router = LLMToolRouter(
-        _FakeRouterLLM(
-            '{"route":"smalltalk","handler":null,"arguments":{},"sources":[]}'
-        ),
+        _FakeRouterLLM('{"route":"smalltalk","handler":null,"arguments":{},"sources":[]}'),
         ToolRuntime([ReadOnlyInspectTool()]),
         config=ToolRouterConfig(mode="llm", repair_attempts=0),
         vault_manifest_provider=fail_manifest,

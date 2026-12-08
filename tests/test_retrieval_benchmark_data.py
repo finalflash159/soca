@@ -24,12 +24,12 @@ def _write_parquet_dataset(root: Path) -> None:
             {"_id": "doc-two", "title": "", "text": "ONNX Runtime chạy mô hình."},
         ]
     ).to_parquet(root / "corpus" / "part.parquet")
-    pd.DataFrame(
-        [{"_id": "q1", "text": "Bayes là gì?"}]
-    ).to_parquet(root / "queries" / "part.parquet")
-    pd.DataFrame(
-        [{"query-id": "q1", "corpus-id": "doc/one", "score": 2}]
-    ).to_parquet(root / "qrels" / "part.parquet")
+    pd.DataFrame([{"_id": "q1", "text": "Bayes là gì?"}]).to_parquet(
+        root / "queries" / "part.parquet"
+    )
+    pd.DataFrame([{"query-id": "q1", "corpus-id": "doc/one", "score": 2}]).to_parquet(
+        root / "qrels" / "part.parquet"
+    )
 
 
 def test_load_beir_parquet_normalizes_ids_and_qrels(tmp_path: Path) -> None:
@@ -79,9 +79,7 @@ def test_production_chunks_use_safe_paths_and_preserve_document_mapping(
 def test_load_beir_parquet_rejects_qrels_for_unknown_documents(tmp_path: Path) -> None:
     _write_parquet_dataset(tmp_path)
     qrels_path = tmp_path / "qrels" / "part.parquet"
-    pd.DataFrame(
-        [{"query-id": "q1", "corpus-id": "missing", "score": 1}]
-    ).to_parquet(qrels_path)
+    pd.DataFrame([{"query-id": "q1", "corpus-id": "missing", "score": 1}]).to_parquet(qrels_path)
 
     with pytest.raises(ValueError, match="unknown corpus"):
         load_beir_parquet(

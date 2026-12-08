@@ -91,9 +91,7 @@ def noise_stage_breakdown(diagnostics: list[Diagnostic]) -> dict[str, int]:
 
     The ``accepted`` bucket is the leak-through count (hallucinations)."""
     counts = Counter(
-        canonical_stage(d.rejection_reason, d.final_text)
-        for d in diagnostics
-        if d.kind == "noise"
+        canonical_stage(d.rejection_reason, d.final_text) for d in diagnostics if d.kind == "noise"
     )
     # Known stages first in pipeline order, then any unrecognised reason appended
     # rather than silently dropped, so the breakdown always sums to n_noise.

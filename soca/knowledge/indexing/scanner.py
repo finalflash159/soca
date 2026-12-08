@@ -143,7 +143,10 @@ def scan_vault(
             added += 1
 
     removed = len(set(old_by_path) - {record.fingerprint.path for record in records})
-    index = VaultIndex(vault_path=expected_root, records=tuple(sorted(records, key=lambda item: item.document.path)))
+    index = VaultIndex(
+        vault_path=expected_root,
+        records=tuple(sorted(records, key=lambda item: item.document.path)),
+    )
     return ScanReport(
         index=index,
         scanned=len(records),

@@ -100,5 +100,3 @@ def load_confidence_guard_calibration(
             continue
 
     return None
-
-

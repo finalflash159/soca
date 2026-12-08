@@ -71,9 +71,7 @@ def test_detector_builds_reference_features_and_returns_still_speaking(
         def __call__(self, audio, **kwargs):
             captured["audio"] = audio
             captured["kwargs"] = kwargs
-            return SimpleNamespace(
-                input_features=np.zeros((1, 80, 800), dtype=np.float32)
-            )
+            return SimpleNamespace(input_features=np.zeros((1, 80, 800), dtype=np.float32))
 
     fake_ort = SimpleNamespace(
         SessionOptions=FakeSessionOptions,

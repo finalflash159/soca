@@ -48,7 +48,7 @@ def test_backchannel_is_suppressed_but_later_interruption_still_fires() -> None:
     classifier = _Classifier([BargeInIntent.BACKCHANNEL, BargeInIntent.INTERRUPTION])
     speech = np.full(28 * _FRAME, 0.2, dtype=np.float32)
     silence = np.zeros(3 * _FRAME, dtype=np.float32)
-    near = np.concatenate((speech[:13 * _FRAME], silence, speech[13 * _FRAME :]))
+    near = np.concatenate((speech[: 13 * _FRAME], silence, speech[13 * _FRAME :]))
 
     result = BargeInDecider(
         aec=_Aec(),

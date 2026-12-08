@@ -170,6 +170,7 @@ class IndexCoordinator:
                 )
             dense_report = None
             if dense and sparse.index.chunks:
+
                 def dense_progress(
                     phase: str,
                     completed_chunks: int,

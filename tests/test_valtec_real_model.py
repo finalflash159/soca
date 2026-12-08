@@ -14,9 +14,7 @@ from soca.tts.valtec import (
 from soca.tts.valtec.foreign_g2p import ChainedForeignG2P
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-REFERENCE_ROOT = (
-    REPO_ROOT / "models/tts/valtec_multispeaker/reference/upstream"
-)
+REFERENCE_ROOT = REPO_ROOT / "models/tts/valtec_multispeaker/reference/upstream"
 
 
 def _require_upstream_reference():

@@ -29,12 +29,16 @@ def _split_sha256(rows: list[dict[str, Any]]) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def _candidate_values(rows: list[dict[str, Any]], key: str, names: tuple[str, ...]) -> tuple[float, ...]:
+def _candidate_values(
+    rows: list[dict[str, Any]], key: str, names: tuple[str, ...]
+) -> tuple[float, ...]:
     values = {0.0, 1.0}
     for row in rows:
         scores = row.get(key, {})
         if isinstance(scores, dict):
-            values.update(float(scores[name]) for name in names if isinstance(scores.get(name), (int, float)))
+            values.update(
+                float(scores[name]) for name in names if isinstance(scores.get(name), (int, float))
+            )
     return tuple(sorted(values))
 
 
@@ -61,7 +65,9 @@ def _fit_binary_threshold(
             and float(row[score_key].get(name, float("-inf"))) >= threshold
             for row in rows
         ]
-        true_positive = sum(flag and positive(row) for flag, row in zip(predicted, rows, strict=True))
+        true_positive = sum(
+            flag and positive(row) for flag, row in zip(predicted, rows, strict=True)
+        )
         predicted_positive = sum(predicted)
         precision = true_positive / predicted_positive if predicted_positive else 0.0
         recall = true_positive / positives if positives else 0.0
@@ -72,19 +78,17 @@ def _fit_binary_threshold(
     return best_threshold
 
 
-def _route_prediction(
-    row: dict[str, Any], thresholds: dict[str, float], margin: float
-) -> str:
+def _route_prediction(row: dict[str, Any], thresholds: dict[str, float], margin: float) -> str:
     scores = row["scores"]
-    ranked = sorted(((route, float(scores[route])) for route in ROUTES), key=lambda item: (-item[1], item[0]))
+    ranked = sorted(
+        ((route, float(scores[route])) for route in ROUTES), key=lambda item: (-item[1], item[0])
+    )
     top, top_score = ranked[0]
     score_margin = top_score - ranked[1][1]
     return top if top_score >= thresholds[top] and score_margin >= margin else "unresolved"
 
 
-def _source_prediction(
-    row: dict[str, Any], thresholds: dict[str, float], margin: float
-) -> str:
+def _source_prediction(row: dict[str, Any], thresholds: dict[str, float], margin: float) -> str:
     scores = row["source_scores"]
     best_score = max(float(scores[source]) for source in SOURCES)
     selected = tuple(
@@ -125,7 +129,10 @@ def _fit_margin(
                 prediction == "direct_tool" and row["disposition"] == "out_of_scope"
                 for row, prediction in zip(rows, predictions, strict=True)
             )
-            correct = sum(prediction == row["disposition"] for row, prediction in zip(rows, predictions, strict=True))
+            correct = sum(
+                prediction == row["disposition"]
+                for row, prediction in zip(rows, predictions, strict=True)
+            )
             score = correct / len(rows) if rows else 0.0
             rank = (int(unsupported == 0), score, -margin)
         if rank > best_rank:
@@ -162,10 +169,20 @@ def fit(
 ) -> dict[str, Any]:
     route_rows = list(load_dataset(route_dataset))
     route_capture = _load_predictions(route_predictions)
-    require_exact_prediction_ids((row["id"] for row in route_rows), route_capture, dataset=route_dataset, predictions=route_predictions)
+    require_exact_prediction_ids(
+        (row["id"] for row in route_rows),
+        route_capture,
+        dataset=route_dataset,
+        predictions=route_predictions,
+    )
     source_rows = list(load_source_dataset(source_dataset))
     source_capture = _load_predictions(source_predictions)
-    require_exact_prediction_ids((row["id"] for row in source_rows), source_capture, dataset=source_dataset, predictions=source_predictions)
+    require_exact_prediction_ids(
+        (row["id"] for row in source_rows),
+        source_capture,
+        dataset=source_dataset,
+        predictions=source_predictions,
+    )
     route_fit = [
         {**row, "scores": route_capture[row["id"]]["scores"]}
         for row in route_rows
@@ -195,7 +212,9 @@ def fit(
         )
         for source in SOURCES
     }
-    source_margin, source_metrics = _fit_margin(source_fit, thresholds=source_thresholds, source=True)
+    source_margin, source_metrics = _fit_margin(
+        source_fit, thresholds=source_thresholds, source=True
+    )
     artifact = CalibrationArtifact(
         version=1,
         encoder_id=encoder_id,
@@ -242,7 +261,9 @@ def fit(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Fit P1 route/source calibration on train+validation only.")
+    parser = argparse.ArgumentParser(
+        description="Fit P1 route/source calibration on train+validation only."
+    )
     parser.add_argument("--route-dataset", type=Path, required=True)
     parser.add_argument("--route-predictions", type=Path, required=True)
     parser.add_argument("--source-dataset", type=Path, required=True)

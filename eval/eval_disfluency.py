@@ -27,9 +27,7 @@ DisfluencyType = Literal[
     "false_start",
     "self_correction",
 ]
-DISFLUENCY_TYPES = frozenset(
-    {"filler", "pause", "hesitation", "false_start", "self_correction"}
-)
+DISFLUENCY_TYPES = frozenset({"filler", "pause", "hesitation", "false_start", "self_correction"})
 
 
 @dataclass(frozen=True)

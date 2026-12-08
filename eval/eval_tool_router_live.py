@@ -124,12 +124,16 @@ def run_live(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Opt-in OpenRouter live router eval; incurs provider cost.")
+    parser = argparse.ArgumentParser(
+        description="Opt-in OpenRouter live router eval; incurs provider cost."
+    )
     parser.add_argument("--provider", choices=["openrouter"], default="openrouter")
     parser.add_argument("--model", required=True)
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--predictions", type=Path, required=True)
-    parser.add_argument("--max-cases", type=int, default=25, help="Safety cap; increase explicitly for a full run.")
+    parser.add_argument(
+        "--max-cases", type=int, default=25, help="Safety cap; increase explicitly for a full run."
+    )
     args = parser.parse_args()
     if args.max_cases < 1:
         parser.error("--max-cases must be positive")

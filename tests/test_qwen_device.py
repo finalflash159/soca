@@ -39,7 +39,9 @@ def test_mps_rejects_cpu_fallback_policy(monkeypatch: pytest.MonkeyPatch) -> Non
 
 def test_mps_unavailability_is_typed(monkeypatch: pytest.MonkeyPatch) -> None:
     fake_torch = SimpleNamespace(
-        backends=SimpleNamespace(mps=SimpleNamespace(is_built=lambda: False, is_available=lambda: False)),
+        backends=SimpleNamespace(
+            mps=SimpleNamespace(is_built=lambda: False, is_available=lambda: False)
+        ),
         device=torch.device,
     )
     with pytest.raises(QwenDeviceUnavailable, match="MPS is unavailable"):

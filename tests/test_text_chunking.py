@@ -143,12 +143,8 @@ def test_first_clause_waits_for_token_after_punctuation() -> None:
 
 
 def test_first_clause_skips_number_and_time_internal_punctuation() -> None:
-    assert split_first_clause("Giá là 1,000 đồng, bạn có thể mua.")[0] == (
-        "Giá là 1,000 đồng,"
-    )
-    assert split_first_clause("Hẹn lúc 12:30, mình sẽ nhắc bạn.")[0] == (
-        "Hẹn lúc 12:30,"
-    )
+    assert split_first_clause("Giá là 1,000 đồng, bạn có thể mua.")[0] == ("Giá là 1,000 đồng,")
+    assert split_first_clause("Hẹn lúc 12:30, mình sẽ nhắc bạn.")[0] == ("Hẹn lúc 12:30,")
 
 
 def test_first_clause_allows_boundary_after_url() -> None:

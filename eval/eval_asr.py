@@ -107,10 +107,7 @@ def run_model_eval(
             return None
         raise FileNotFoundError(message)
 
-    console.print(
-        f"\n[bold]Loading[/bold] {model_key} ({config.params_m}M)\n"
-        f"providers={providers}"
-    )
+    console.print(f"\n[bold]Loading[/bold] {model_key} ({config.params_m}M)\nproviders={providers}")
     asr = VietnameseASR(model_key=model_key, num_threads=num_threads, providers=providers)
 
     if manifest:
@@ -216,8 +213,12 @@ def parse_args() -> argparse.Namespace:
         help="ONNX Runtime provider policy.",
     )
     parser.add_argument("--num-threads", type=int, default=4, help="ONNX Runtime thread count.")
-    parser.add_argument("--skip-missing", action="store_true", help="Skip models not downloaded yet.")
-    parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="FLEURS eval data dir.")
+    parser.add_argument(
+        "--skip-missing", action="store_true", help="Skip models not downloaded yet."
+    )
+    parser.add_argument(
+        "--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="FLEURS eval data dir."
+    )
     parser.add_argument(
         "--output-dir",
         type=Path,
@@ -250,7 +251,9 @@ def main() -> None:
             reports.append(report)
 
     if not reports:
-        console.print("[yellow]No ASR reports were produced; all selected models were skipped.[/yellow]")
+        console.print(
+            "[yellow]No ASR reports were produced; all selected models were skipped.[/yellow]"
+        )
         return
 
     print_summary(reports)
@@ -266,7 +269,9 @@ def main() -> None:
 
     if model_keys == [DEFAULT_ASR_MODEL_KEY] and args.limit is None:
         baseline_path = args.output_dir / "asr_d1_baseline.json"
-        baseline_path.write_text(json.dumps(reports[0], ensure_ascii=False, indent=2), encoding="utf-8")
+        baseline_path.write_text(
+            json.dumps(reports[0], ensure_ascii=False, indent=2), encoding="utf-8"
+        )
         console.print(f"[green]Updated -> {baseline_path}[/green]")
 
 

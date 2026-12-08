@@ -233,9 +233,7 @@ def main(n_utterances: int, pause_ms: float, seed: int, floors_ms: tuple[int, ..
         pause_ms=pause_ms,
         seed=seed,
         fleurs_manifest_sha256=_file_sha256(cfg.FLEURS_MANIFEST),
-        smart_turn_model_sha256=_file_sha256(
-            Path(_SMART_TURN_DIR) / "smart-turn-v3.2-cpu.onnx"
-        ),
+        smart_turn_model_sha256=_file_sha256(Path(_SMART_TURN_DIR) / "smart-turn-v3.2-cpu.onnx"),
         endpoint_base_config=config_snapshot(
             EndpointConfig(), ("endpoint_silence_ms", "floor_silence_ms", "ceil_silence_ms")
         ),

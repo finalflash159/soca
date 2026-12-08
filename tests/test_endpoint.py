@@ -254,7 +254,9 @@ def test_record_until_silence_opens_the_explicit_selected_microphone(monkeypatch
     install_fake_input_stream(monkeypatch, stream)
     monkeypatch.setattr(endpoint_module, "resolve_audio_input_device", lambda selected: selected)
 
-    record_until_silence(FakeDetector(first_detection_samples=100, speech_end_samples=0), config=config)
+    record_until_silence(
+        FakeDetector(first_detection_samples=100, speech_end_samples=0), config=config
+    )
 
     assert stream.kwargs["device"] == "USB Headset"
 

@@ -72,10 +72,7 @@ def test_single_line_larger_than_target_still_makes_progress() -> None:
 
 def test_chunker_does_not_emit_heading_only_parent_sections() -> None:
     document = _document(
-        "# Probability\n"
-        "## Bayes\n"
-        "### Formula\n"
-        "Posterior combines prior and likelihood."
+        "# Probability\n## Bayes\n### Formula\nPosterior combines prior and likelihood."
     )
 
     chunks = chunk_markdown(document)

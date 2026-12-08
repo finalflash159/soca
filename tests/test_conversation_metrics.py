@@ -33,8 +33,13 @@ def dbl(interrupted: bool, *, fire_ms: float | None = None, moving: bool = False
 
 def test_false_interrupt_and_detection_rates() -> None:
     outcomes = [
-        echo(False), echo(False), echo(False), echo(True),  # 1/4 false-interrupt
-        dbl(True, fire_ms=500), dbl(True, fire_ms=700), dbl(False),  # 2/3 detection
+        echo(False),
+        echo(False),
+        echo(False),
+        echo(True),  # 1/4 false-interrupt
+        dbl(True, fire_ms=500),
+        dbl(True, fire_ms=700),
+        dbl(False),  # 2/3 detection
     ]
     report = barge_in_report(outcomes)
 
@@ -60,8 +65,10 @@ def test_median_fire_ms_ignores_missed_and_echo_fires() -> None:
 
 def test_movement_split_separates_static_and_moving() -> None:
     outcomes = [
-        echo(False, moving=False), echo(True, moving=True),  # moving echo false-fires
-        dbl(True, fire_ms=500, moving=False), dbl(False, moving=True),  # moving misses
+        echo(False, moving=False),
+        echo(True, moving=True),  # moving echo false-fires
+        dbl(True, fire_ms=500, moving=False),
+        dbl(False, moving=True),  # moving misses
     ]
     report = barge_in_report(outcomes)
 

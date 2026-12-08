@@ -37,10 +37,14 @@ def load_acceptance_report(path: Path) -> dict[str, Any]:
     missing = REQUIRED_GATES - set(gates)
     failed = sorted(name for name in REQUIRED_GATES if gates.get(name) is not True)
     if missing or failed:
-        raise ValueError(f"Valtec acceptance gates incomplete/failed: missing={sorted(missing)}, failed={failed}")
+        raise ValueError(
+            f"Valtec acceptance gates incomplete/failed: missing={sorted(missing)}, failed={failed}"
+        )
     issue_coverage = set(payload.get("issue_coverage", []))
     if not REQUIRED_ISSUES <= issue_coverage:
-        raise ValueError(f"Valtec acceptance report lacks issue coverage: {sorted(REQUIRED_ISSUES - issue_coverage)}")
+        raise ValueError(
+            f"Valtec acceptance report lacks issue coverage: {sorted(REQUIRED_ISSUES - issue_coverage)}"
+        )
     selected_variant = payload.get("selected_variant")
     if selected_variant not in {"fp32", "int8"}:
         raise ValueError("Valtec acceptance selected_variant must be fp32 or int8")
@@ -104,9 +108,7 @@ def write_manifest(
     runtime = json.loads((root / "tts_config.json").read_text(encoding="utf-8"))
     checkpoint_source_manifest = root / "reference/checkpoint_source.json"
     if not checkpoint_source_manifest.is_file():
-        raise FileNotFoundError(
-            f"Missing checkpoint source manifest: {checkpoint_source_manifest}"
-        )
+        raise FileNotFoundError(f"Missing checkpoint source manifest: {checkpoint_source_manifest}")
     voices = runtime.get("speaker_id_map")
     if not isinstance(voices, dict) or set(voices) != {"NF", "SF", "NM1", "SM", "NM2"}:
         raise ValueError("Runtime config must contain the verified five-voice speaker_id_map")

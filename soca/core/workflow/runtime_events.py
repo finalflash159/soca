@@ -41,7 +41,11 @@ def terminal_from_runtime_result(result: RuntimeResult) -> TerminalOutcome:
         TerminalStatus.SAFE_FAILURE.value,
         TerminalStatus.SYSTEM_FAILURE.value,
     }:
-        status = TerminalStatus.SAFE_FAILURE if workflow_status == TerminalStatus.SAFE_FAILURE.value else TerminalStatus.SYSTEM_FAILURE
+        status = (
+            TerminalStatus.SAFE_FAILURE
+            if workflow_status == TerminalStatus.SAFE_FAILURE.value
+            else TerminalStatus.SYSTEM_FAILURE
+        )
         goal_status = GoalStatus.FAILED
         error_code = workflow_error_code or "workflow_failed"
         unmet_criteria = workflow_unmet
@@ -76,8 +80,7 @@ def terminal_from_runtime_result(result: RuntimeResult) -> TerminalOutcome:
         dict.fromkeys(
             citation.path
             for citation in result.citations
-            if isinstance(getattr(citation, "path", None), str)
-            and citation.path.strip()
+            if isinstance(getattr(citation, "path", None), str) and citation.path.strip()
         )
     )
 

@@ -86,7 +86,9 @@ def audio_input_status(selected: str | None) -> dict[str, object]:
     default = next((item for item in devices if item.is_system_default), None)
     return {
         "selected_id": selected,
-        "selected_label": active.label if active is not None else (default.label if default else None),
+        "selected_label": active.label
+        if active is not None
+        else (default.label if default else None),
         "uses_system_default": selected is None,
         "devices": [item.as_protocol() for item in devices],
     }

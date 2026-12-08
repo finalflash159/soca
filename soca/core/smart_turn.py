@@ -44,20 +44,26 @@ class SmartTurnDetector:
         self._fe = WhisperFeatureExtractor(chunk_length=_N_SECONDS)
 
     def _input_features(self, audio_window: np.ndarray) -> np.ndarray:
-        return self._fe(
-            _truncate_or_pad(audio_window), sampling_rate=_SR, return_tensors="np",
-            padding="max_length", max_length=_N_SECONDS * _SR, truncation=True,
-            do_normalize=True,
-        ).input_features.squeeze(0).astype(np.float32)
+        return (
+            self._fe(
+                _truncate_or_pad(audio_window),
+                sampling_rate=_SR,
+                return_tensors="np",
+                padding="max_length",
+                max_length=_N_SECONDS * _SR,
+                truncation=True,
+                do_normalize=True,
+            )
+            .input_features.squeeze(0)
+            .astype(np.float32)
+        )
 
     def p_complete_batch(self, audio_windows: Sequence[np.ndarray]) -> np.ndarray:
         """Return P(turn complete) for a non-empty batch using the production model."""
         if not audio_windows:
             raise ValueError("Smart Turn batch must contain at least one audio window")
         features = np.stack([self._input_features(audio) for audio in audio_windows])
-        outputs = cast(
-            list[np.ndarray], self._session.run(None, {"input_features": features})
-        )
+        outputs = cast(list[np.ndarray], self._session.run(None, {"input_features": features}))
         probabilities = np.asarray(outputs[0], dtype=np.float32).reshape(-1)
         if len(probabilities) != len(audio_windows):
             raise RuntimeError(

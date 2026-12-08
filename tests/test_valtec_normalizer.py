@@ -71,13 +71,8 @@ def test_web_is_respelled_to_pronounceable_vep():
 
 
 def test_technical_terms_use_native_spoken_forms_without_changing_meaning() -> None:
-    result = ValtecTextNormalizer().normalize(
-        "Embedding khác Transformer ở cách gửi remote LLM."
-    )
-    assert result == (
-        "em bê đinh khác trăn phơ mơ, ở cách gửi ri mốt, "
-        "large language model."
-    )
+    result = ValtecTextNormalizer().normalize("Embedding khác Transformer ở cách gửi remote LLM.")
+    assert result == ("em bê đinh khác trăn phơ mơ, ở cách gửi ri mốt, large language model.")
     assert ValtecTextNormalizer().normalize("llm") == "large language model"
     assert ValtecTextNormalizer().normalize("softmax, cosine và paper") == (
         "sóp mác, cô sai và pây pờ"
@@ -101,8 +96,7 @@ def test_long_technical_terms_and_numeric_ratios_are_fully_spoken() -> None:
 def test_numeric_ratio_before_sentence_punctuation_keeps_the_connector() -> None:
     result = ValtecTextNormalizer().normalize("Tỷ lệ là 1.843.000/2.400.000.")
     assert result == (
-        "Tỷ lệ là một triệu, tám trăm, bốn mươi ba nghìn trên "
-        "hai triệu, bốn trăm nghìn."
+        "Tỷ lệ là một triệu, tám trăm, bốn mươi ba nghìn trên hai triệu, bốn trăm nghìn."
     )
 
 
@@ -124,10 +118,7 @@ def test_pipeline_uses_continuous_speech_form() -> None:
 
 def test_numeric_linh_is_rewritten_to_le_and_scale_words_get_rests():
     normalizer = ValtecTextNormalizer()
-    assert (
-        normalizer.normalize("một nghìn không trăm linh năm")
-        == "một nghìn, không trăm, lẻ năm"
-    )
+    assert normalizer.normalize("một nghìn không trăm linh năm") == "một nghìn, không trăm, lẻ năm"
     assert normalizer.normalize("một trăm linh hai") == "một trăm, lẻ hai"
     assert normalizer.normalize("một trăm hai mươi ba") == "một trăm, hai mươi ba"
 

@@ -46,12 +46,8 @@ def load_prompts(path: Path) -> list[Prompt]:
             text = str(payload.get("text", "")).strip()
             category = str(payload.get("category", "")).strip()
             if not prompt_id or not text or not category:
-                raise ValueError(
-                    f"{path}:{line_number} requires non-empty id, text and category"
-                )
-            prompts.append(
-                Prompt(prompt_id=prompt_id, text=text, category=category)
-            )
+                raise ValueError(f"{path}:{line_number} requires non-empty id, text and category")
+            prompts.append(Prompt(prompt_id=prompt_id, text=text, category=category))
     if not prompts:
         raise ValueError(f"No prompts found in {path}")
     return prompts
@@ -121,11 +117,7 @@ def joined_boundary_region_jumps(
         region_start = max(0, left_length - overlap - 1)
         region_stop = min(len(joined), left_length + 1)
         region = joined[region_start:region_stop]
-        jumps.append(
-            float(np.max(np.abs(np.diff(region))))
-            if region.size >= 2
-            else 0.0
-        )
+        jumps.append(float(np.max(np.abs(np.diff(region)))) if region.size >= 2 else 0.0)
     return jumps
 
 
@@ -140,10 +132,10 @@ def summarize(values: Sequence[float]) -> dict[str, float | None]:
 
 
 def safe_name(value: str) -> str:
-    return "".join(
-        char if char.isalnum() or char in {"-", "_"} else "_"
-        for char in value
-    ).strip("_") or "sample"
+    return (
+        "".join(char if char.isalnum() or char in {"-", "_"} else "_" for char in value).strip("_")
+        or "sample"
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -185,8 +177,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             sample_rate = sample_rates.pop()
             audio_chunks = [
-                np.asarray(result.audio, dtype=np.float32).reshape(-1)
-                for result in results
+                np.asarray(result.audio, dtype=np.float32).reshape(-1) for result in results
             ]
             hard = join_chunks(audio_chunks, sample_rate=sample_rate, fade_ms=0.0)
             fade_8 = join_chunks(audio_chunks, sample_rate=sample_rate, fade_ms=8.0)

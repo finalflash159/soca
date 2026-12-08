@@ -143,9 +143,7 @@ def load_cases(path: Path, limit: int | None = None) -> list[KnowledgeMemoryCase
                         text=str(payload.get("text", "")),
                         expected_hit_paths=tuple(payload.get("expected_hit_paths", ())),
                         requires_citation=bool(payload.get("requires_citation", False)),
-                        expected_prompt_contains=tuple(
-                            payload.get("expected_prompt_contains", ())
-                        ),
+                        expected_prompt_contains=tuple(payload.get("expected_prompt_contains", ())),
                         forbidden_prompt_contains=tuple(
                             payload.get("forbidden_prompt_contains", ())
                         ),
@@ -175,7 +173,9 @@ def evaluate_knowledge_context(case: KnowledgeMemoryCase) -> KnowledgeMemorySamp
     checks = {
         "hit_paths": all(path in hit_paths for path in case.expected_hit_paths),
         "citation_required": (not case.requires_citation) or bool(citation_paths),
-        "prompt_contains": all(text in context.prompt_text for text in case.expected_prompt_contains),
+        "prompt_contains": all(
+            text in context.prompt_text for text in case.expected_prompt_contains
+        ),
         "prompt_forbidden": all(
             text not in context.prompt_text for text in case.forbidden_prompt_contains
         ),
@@ -244,7 +244,9 @@ def evaluate_memory_context(case: KnowledgeMemoryCase) -> KnowledgeMemorySample:
     source = FakeLongTermMemory()
     context = MemoryContextBuilder(core=source, long_term=source, session=session).build()
     checks = {
-        "prompt_contains": all(text in context.prompt_text for text in case.expected_prompt_contains),
+        "prompt_contains": all(
+            text in context.prompt_text for text in case.expected_prompt_contains
+        ),
         "prompt_forbidden": all(
             text not in context.prompt_text for text in case.forbidden_prompt_contains
         ),
@@ -321,7 +323,9 @@ def _p95(values: Sequence[float]) -> float:
 
 
 def summarize(samples: Sequence[KnowledgeMemorySample]) -> dict[str, Any]:
-    knowledge_samples = [sample for sample in samples if sample.case.operation == "knowledge_context"]
+    knowledge_samples = [
+        sample for sample in samples if sample.case.operation == "knowledge_context"
+    ]
     path_samples = [sample for sample in samples if sample.case.operation == "path_guard"]
     memory_samples = [
         sample
@@ -446,8 +450,7 @@ def print_summary_table(report: dict[str, Any]) -> None:
 
 def run_eval(cases: Sequence[KnowledgeMemoryCase]) -> dict[str, Any]:
     samples = [
-        evaluate_case(case)
-        for case in track(cases, description="Evaluating knowledge/memory...")
+        evaluate_case(case) for case in track(cases, description="Evaluating knowledge/memory...")
     ]
     return {
         "suite": "knowledge_memory",

@@ -80,8 +80,7 @@ def ensure_model(model_key: str) -> Path:
 def load_manifest(max_files: int | None) -> list[tuple[Path, dict]]:
     if not cfg.NOISE_MANIFEST.exists():
         raise click.ClickException(
-            f"Manifest not found: {cfg.NOISE_MANIFEST}\n"
-            "Run: uv run python -m local.collect_noise"
+            f"Manifest not found: {cfg.NOISE_MANIFEST}\nRun: uv run python -m local.collect_noise"
         )
 
     rows = []
@@ -246,21 +245,29 @@ def build_boh(
 
 @click.command()
 @click.option(
-    "--model", "model_keys", multiple=True, default=("phowhisper_tiny",),
+    "--model",
+    "model_keys",
+    multiple=True,
+    default=("phowhisper_tiny",),
     type=click.Choice(list(cfg.MODEL_REGISTRY.keys())),
     help="Model(s) to process. Repeat flag for multi-model run.",
 )
 @click.option(
-    "--max-files", default=None, type=int,
+    "--max-files",
+    default=None,
+    type=int,
     help="Limit to first N noise files (smoke run). Default: all.",
 )
 @click.option(
-    "--providers", default="auto",
+    "--providers",
+    default="auto",
     type=click.Choice(["auto", "cpu"]),
     help="auto = CoreML + CPU fallback (Mac), cpu = force CPU only.",
 )
 @click.option(
-    "--max-new-tokens", default=cfg.MAX_NEW_TOKENS, type=int,
+    "--max-new-tokens",
+    default=cfg.MAX_NEW_TOKENS,
+    type=int,
     help="Cap on tokens per ASR call. Higher catches longer hallucination loops but slower.",
 )
 def main(
@@ -290,7 +297,8 @@ def main(
                 "min_chars": cfg.MIN_CHARS,
                 "decode_strategy": cfg.ASR_DECODE_STRATEGY,
             },
-            ensure_ascii=False, indent=2,
+            ensure_ascii=False,
+            indent=2,
         ),
         encoding="utf-8",
     )

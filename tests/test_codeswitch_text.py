@@ -10,9 +10,7 @@ from local.codeswitch_text import english_indices, manifest_fingerprint, normali
 
 
 def test_normalize_strips_punctuation_and_collapses_whitespace():
-    assert normalize("Cái model này,   train bằng PyTorch!") == (
-        "cái model này train bằng pytorch"
-    )
+    assert normalize("Cái model này,   train bằng PyTorch!") == ("cái model này train bằng pytorch")
 
 
 def test_normalize_is_nfc():

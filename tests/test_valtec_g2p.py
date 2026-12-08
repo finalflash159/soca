@@ -51,8 +51,15 @@ def test_generated_tables_pin_direct_github_source():
     assert payload["source_path"] == "deployments/web/vietnamese_g2p.js"
     assert payload["source_sha256"] == UPSTREAM_G2P_SHA256
     assert set(payload["tables"]) == {
-        "onsets", "nuclei", "offglides", "onglides", "onoffglides",
-        "codas", "tones", "gi", "qu",
+        "onsets",
+        "nuclei",
+        "offglides",
+        "onglides",
+        "onoffglides",
+        "codas",
+        "tones",
+        "gi",
+        "qu",
     }
 
 

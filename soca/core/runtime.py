@@ -182,9 +182,7 @@ class RuntimeOptions:
             or not isinstance(self.max_evidence_completion_actions, int)
             or self.max_evidence_completion_actions < 0
         ):
-            raise ValueError(
-                "max_evidence_completion_actions must be a non-negative integer"
-            )
+            raise ValueError("max_evidence_completion_actions must be a non-negative integer")
         if not 0.0 <= self.asr_goal_repair_min_confidence <= 1.0:
             raise ValueError("asr goal repair confidence must be between zero and one")
 
@@ -509,10 +507,7 @@ class AssistantRuntime:
                 self.tool_runtime.register(KnowledgeSearchTool(source))
             if self.tool_runtime.get("knowledge.read") is None:
                 self.tool_runtime.register(KnowledgeReadTool(source))
-        if (
-            self.memory_builder is not None
-            and self.tool_runtime.get("memory.search") is None
-        ):
+        if self.memory_builder is not None and self.tool_runtime.get("memory.search") is None:
             self.tool_runtime.register(MemorySearchTool(self.memory_builder))
 
     def set_progress_callback(self, callback: Callable[[str], None] | None) -> None:
@@ -741,7 +736,9 @@ class AssistantRuntime:
 
         synthesis_result: RuntimeResult | None = None
 
-        def synthesize(goal: GoalContract, actions: tuple[Any, ...], observations: tuple[ToolResult, ...]) -> str:
+        def synthesize(
+            goal: GoalContract, actions: tuple[Any, ...], observations: tuple[ToolResult, ...]
+        ) -> str:
             nonlocal synthesis_result
             synthesis_result = self._synthesize_controlled_turn(
                 frame,
@@ -1154,12 +1151,9 @@ class AssistantRuntime:
                 draft.tool_results.append(result)
             citations = self._citations_from_tool_result(result)
             if result.name.startswith("knowledge."):
-                if (
-                    action.purpose == "retrieval_refinement"
-                    or (
-                        result.name == "knowledge.read"
-                        and last_effective_knowledge_tool == "knowledge.search"
-                    )
+                if action.purpose == "retrieval_refinement" or (
+                    result.name == "knowledge.read"
+                    and last_effective_knowledge_tool == "knowledge.search"
                 ):
                     knowledge_context = None
                 with self._stage(draft, "knowledge_context"):
@@ -1221,9 +1215,7 @@ class AssistantRuntime:
                     )
                 )
 
-        draft.knowledge_hits.extend(
-            knowledge_context.hits if knowledge_context is not None else ()
-        )
+        draft.knowledge_hits.extend(knowledge_context.hits if knowledge_context is not None else ())
         draft.memory_hits.extend(memory_context.hits if memory_context is not None else ())
         draft.citations.extend(
             citation
@@ -1581,9 +1573,7 @@ class AssistantRuntime:
         raw_alternatives = frame_metadata.get("asr_alternatives", ())
         alternatives = (
             tuple(
-                item.strip()
-                for item in raw_alternatives
-                if isinstance(item, str) and item.strip()
+                item.strip() for item in raw_alternatives if isinstance(item, str) and item.strip()
             )
             if isinstance(raw_alternatives, (list, tuple))
             else ()
@@ -2139,14 +2129,9 @@ class AssistantRuntime:
                 draft.evidence_completion_status = "insufficient"
                 draft.evidence_completion_reason = "duplicate_completion_action"
                 return prepared
-            if (
-                draft.evidence_completion_actions
-                >= self.options.max_evidence_completion_actions
-            ):
+            if draft.evidence_completion_actions >= self.options.max_evidence_completion_actions:
                 draft.evidence_completion_status = "budget_exhausted"
-                draft.evidence_completion_reason = (
-                    "evidence_completion_action_budget_exhausted"
-                )
+                draft.evidence_completion_reason = "evidence_completion_action_budget_exhausted"
                 return prepared
             draft.evidence_completion_actions += 1
             if prepared.result.name == "knowledge.search":
@@ -2168,8 +2153,7 @@ class AssistantRuntime:
         exact_hits = tuple(
             hit
             for hit in draft.knowledge_hits
-            if isinstance(hit, KnowledgeHit)
-            and hit.retrieval_backend == "explicit_read"
+            if isinstance(hit, KnowledgeHit) and hit.retrieval_backend == "explicit_read"
         )
         if len(exact_hits) < 2:
             return prepared
@@ -2221,9 +2205,7 @@ class AssistantRuntime:
         ]
         draft.citations.extend(citations)
         draft.evidence_decisions[:] = [
-            decision
-            for decision in draft.evidence_decisions
-            if decision.source != "knowledge"
+            decision for decision in draft.evidence_decisions if decision.source != "knowledge"
         ]
         draft.evidence_decisions.append(
             decide_evidence(
@@ -2235,9 +2217,7 @@ class AssistantRuntime:
                 source_state="ready",
             )
         )
-        draft.evidence_bundle = EvidenceReconciler().reconcile(
-            tuple(draft.evidence_decisions)
-        )
+        draft.evidence_bundle = EvidenceReconciler().reconcile(tuple(draft.evidence_decisions))
         return _PreparedToolTurn(
             result=prepared.result,
             citations=citations,
@@ -2270,8 +2250,7 @@ class AssistantRuntime:
         draft: _TraceDraft,
     ) -> str:
         prior_calls = [
-            {"name": call.name, "arguments": call.arguments}
-            for call in draft.tool_calls
+            {"name": call.name, "arguments": call.arguments} for call in draft.tool_calls
         ]
         payload = {
             "tool": prepared.result.name,
@@ -2613,11 +2592,11 @@ class AssistantRuntime:
                     "exact_read_complete" if complete else "exact_read_requires_continuation"
                 )
                 prompt_text = "\n\n".join(
-                (
-                    UNTRUSTED_KNOWLEDGE_WARNING.strip(),
-                    EXACT_READ_GROUNDING_INSTRUCTIONS.strip(),
-                    f"Evidence status: {evidence_status} ({evidence_reason}).",
-                    f"[K1] {path}\nTitle: {title}\nExact read:\n\n{tool_result.content}",
+                    (
+                        UNTRUSTED_KNOWLEDGE_WARNING.strip(),
+                        EXACT_READ_GROUNDING_INSTRUCTIONS.strip(),
+                        f"Evidence status: {evidence_status} ({evidence_reason}).",
+                        f"[K1] {path}\nTitle: {title}\nExact read:\n\n{tool_result.content}",
                     )
                 )
                 return KnowledgeContext(
@@ -3166,9 +3145,7 @@ class AssistantRuntime:
         if catalog is None:
             return ""
         try:
-            return catalog.snapshot().manifest_text(
-                max_chars=self.options.vault_manifest_chars
-            )
+            return catalog.snapshot().manifest_text(max_chars=self.options.vault_manifest_chars)
         except (OSError, RuntimeError, ValueError, TypeError) as exc:
             LOGGER.warning(
                 "Vault manifest unavailable for answer planning (%s)",
@@ -3209,8 +3186,7 @@ class AssistantRuntime:
             ]
             if recent:
                 context_parts.append(
-                    "Recent conversation: "
-                    + json.dumps(recent, ensure_ascii=False, sort_keys=True)
+                    "Recent conversation: " + json.dumps(recent, ensure_ascii=False, sort_keys=True)
                 )
         context_parts.append("Current surface: " + frame.source)
         setter(turn_context="\n".join(context_parts))

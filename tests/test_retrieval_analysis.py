@@ -6,10 +6,7 @@ from eval.retrieval_analysis import MeasurementPair, holm_adjust, paired_bootstr
 
 
 def test_paired_bootstrap_is_deterministic_and_reports_direction() -> None:
-    pairs = tuple(
-        MeasurementPair(str(index), baseline=0.2, candidate=0.8)
-        for index in range(20)
-    )
+    pairs = tuple(MeasurementPair(str(index), baseline=0.2, candidate=0.8) for index in range(20))
 
     result = paired_bootstrap(pairs, samples=2_000, seed=42)
 

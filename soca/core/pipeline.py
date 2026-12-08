@@ -206,9 +206,7 @@ class VoicePipeline:
                 "rejection_reason": rejection_reason,
                 "alternatives": list(asr_alternatives),
                 "context_digest": getattr(asr_result, "context_digest", ""),
-                "context_provenance": list(
-                    getattr(asr_result, "context_provenance", ())
-                ),
+                "context_provenance": list(getattr(asr_result, "context_provenance", ())),
             },
         )
 
@@ -416,9 +414,7 @@ class VoicePipeline:
                 yield StreamingEvent(type="interrupted", text="")
             elif runtime_result is not None:
                 if getattr(runtime_result, "blocked", False):
-                    pending_sentences = [
-                        getattr(runtime_result, "response_text", "").strip()
-                    ]
+                    pending_sentences = [getattr(runtime_result, "response_text", "").strip()]
                 citations = tuple(getattr(runtime_result, "citations", ()))
                 for sentence in pending_sentences:
                     spoken = answer_text_without_citation_labels(sentence, citations)
@@ -442,9 +438,7 @@ class VoicePipeline:
                         interrupted=interrupted,
                     ),
                     "runtime_blocked": bool(getattr(runtime_result, "blocked", False)),
-                    "runtime_route": getattr(
-                        getattr(runtime_result, "route", None), "value", ""
-                    ),
+                    "runtime_route": getattr(getattr(runtime_result, "route", None), "value", ""),
                     "citations": list(
                         citation_records(tuple(getattr(runtime_result, "citations", ())))
                     ),

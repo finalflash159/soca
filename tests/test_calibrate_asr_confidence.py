@@ -94,8 +94,12 @@ def _write_manifests(tmp_path: Path, *, n_speech: int, n_noise: int) -> None:
     for i in range(n_speech):
         filename = f"s{i}.wav"
         _write_wav(wav_dir / filename)
-        speech_lines.append(f'{{"filename": "{filename}", "ground_truth": "x", "speaker_id": "spk"}}')
-    (tmp_path / "fleurs_manifest.jsonl").write_text("\n".join(speech_lines) + "\n", encoding="utf-8")
+        speech_lines.append(
+            f'{{"filename": "{filename}", "ground_truth": "x", "speaker_id": "spk"}}'
+        )
+    (tmp_path / "fleurs_manifest.jsonl").write_text(
+        "\n".join(speech_lines) + "\n", encoding="utf-8"
+    )
 
     noise_lines = []
     for i in range(n_noise):
@@ -209,9 +213,7 @@ def test_calibrate_model_excludes_unreliable_avg_logprob_from_the_threshold(
         max_new_tokens=64,
         fallback_min_avg_logprob=-0.25,
         fallback_max_compression_ratio=2.4,
-        asr_factory=lambda: _ScriptedASR(
-            [*reliable_logprobs, 0.0], reliable=[True, True, False]
-        ),
+        asr_factory=lambda: _ScriptedASR([*reliable_logprobs, 0.0], reliable=[True, True, False]),
         vad_factory=_AlwaysSpeechVAD,
     )
 
@@ -280,9 +282,7 @@ def test_asr_factory_is_not_called_when_manifest_is_missing(
 
 def test_whisper_onnx_backend_rejects_a_model_key_outside_the_registry():
     runner = CliRunner()
-    result = runner.invoke(
-        main, ["--backend", "whisper-onnx", "--model", "Qwen/Qwen3-ASR-0.6B"]
-    )
+    result = runner.invoke(main, ["--backend", "whisper-onnx", "--model", "Qwen/Qwen3-ASR-0.6B"])
     assert result.exit_code != 0
     assert "not in registry" in result.output.lower()
 

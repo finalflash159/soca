@@ -168,7 +168,7 @@ def test_chat_has_no_removed_local_time_tool(tmp_path: Path) -> None:
             "deterministic",
             "--trace",
         ],
-            input="time:\n/exit\n",
+        input="time:\n/exit\n",
     )
 
     assert result.exit_code == 0, result.output

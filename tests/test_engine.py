@@ -223,35 +223,44 @@ def test_engine_citation_preview_returns_current_passage_and_missing_receipt(tmp
     capture = ProtocolCapture()
 
     def stdin():
-        yield json.dumps(
-            {
-                "cmd": "citation_preview",
-                "request_id": "current",
-                "path": "wiki/plan.md",
-                "line_start": 2,
-                "line_end": 3,
-                "fingerprint": citation_fingerprint(text),
-            }
-        ) + "\n"
-        yield json.dumps(
-            {
-                "cmd": "citation_preview",
-                "request_id": "missing",
-                "path": "wiki/missing.md",
-                "line_start": 1,
-                "line_end": 1,
-            }
-        ) + "\n"
-        yield json.dumps(
-            {
-                "cmd": "citation_preview",
-                "request_id": "memory",
-                "path": "memory/core.md",
-                "line_start": 1,
-                "line_end": 1,
-                "source": "memory",
-            }
-        ) + "\n"
+        yield (
+            json.dumps(
+                {
+                    "cmd": "citation_preview",
+                    "request_id": "current",
+                    "path": "wiki/plan.md",
+                    "line_start": 2,
+                    "line_end": 3,
+                    "fingerprint": citation_fingerprint(text),
+                }
+            )
+            + "\n"
+        )
+        yield (
+            json.dumps(
+                {
+                    "cmd": "citation_preview",
+                    "request_id": "missing",
+                    "path": "wiki/missing.md",
+                    "line_start": 1,
+                    "line_end": 1,
+                }
+            )
+            + "\n"
+        )
+        yield (
+            json.dumps(
+                {
+                    "cmd": "citation_preview",
+                    "request_id": "memory",
+                    "path": "memory/core.md",
+                    "line_start": 1,
+                    "line_end": 1,
+                    "source": "memory",
+                }
+            )
+            + "\n"
+        )
         yield '{"cmd": "quit"}\n'
 
     code = run_engine(
@@ -830,10 +839,10 @@ def test_engine_emits_clean_answer_and_structured_sources() -> None:
             "label": "K1",
             "path": "wiki/learning/attention.md",
             "title": "Attention",
-                "line_start": 12,
-                "line_end": 18,
-                "source": "knowledge",
-            }
+            "line_start": 12,
+            "line_end": 18,
+            "source": "knowledge",
+        }
     ]
 
 
@@ -1078,14 +1087,24 @@ def test_engine_reports_and_persists_the_explicit_audio_input(monkeypatch) -> No
         "devices": [{"id": "USB Headset", "label": "USB Headset", "is_system_default": False}],
     }
     monkeypatch.setattr(engine_module, "load_audio_input_device", lambda: None)
-    monkeypatch.setattr(engine_module, "audio_input_status", lambda selected: {**payload, "selected_id": selected, "uses_system_default": selected is None})
+    monkeypatch.setattr(
+        engine_module,
+        "audio_input_status",
+        lambda selected: {
+            **payload,
+            "selected_id": selected,
+            "uses_system_default": selected is None,
+        },
+    )
     monkeypatch.setattr(engine_module, "save_audio_input_device", saved.append)
 
     code = run_engine(
         voice_config=make_voice_config(),
         text_config=make_text_config(),
         profile="qwen-release",
-        stdin=_commands(capture, {"cmd": "audio_input_select", "device": "USB Headset"}, "audio_input"),
+        stdin=_commands(
+            capture, {"cmd": "audio_input_select", "device": "USB Headset"}, "audio_input"
+        ),
         stdout=capture,
         warmup_voice=False,
     )

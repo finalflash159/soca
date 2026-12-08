@@ -55,13 +55,12 @@ def test_source_lock_requires_immutable_revision(tmp_path: Path) -> None:
 
 
 def test_repository_source_lock_has_no_fake_vietnamese_miracl() -> None:
-    lock = load_source_lock(
-        Path("data/benchmarks/retrieval/sources.lock.json")
-    )
+    lock = load_source_lock(Path("data/benchmarks/retrieval/sources.lock.json"))
 
     assert all("miracl" not in source.name.lower() for source in lock.sources)
     assert all(
-        source.dataset_class in {
+        source.dataset_class
+        in {
             DatasetClass.PUBLIC_SCREENING,
             DatasetClass.SANITIZED_BENCHMARK,
         }

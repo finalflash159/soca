@@ -40,9 +40,7 @@ def validate_execution_request(torch: Any, *, device: str, dtype: str) -> Any:
         if mps is None or not mps.is_built() or not mps.is_available():
             raise QwenDeviceUnavailable("MPS is unavailable for this Qwen worker")
         if os.environ.get(MPS_FALLBACK_ENV, "0") not in {"", "0", "false", "False"}:
-            raise QwenDeviceError(
-                f"{MPS_FALLBACK_ENV} must disable CPU fallback for an MPS worker"
-            )
+            raise QwenDeviceError(f"{MPS_FALLBACK_ENV} must disable CPU fallback for an MPS worker")
         if dtype == "bfloat16":
             raise QwenDeviceError("Qwen MPS execution requires float16 or float32")
         return torch.device("mps")
@@ -83,9 +81,7 @@ def assert_model_matches(*, model: Any, device: str, dtype: str) -> tuple[str, s
             raise QwenDeviceMismatch("loaded Qwen model has no observable device") from exc
     actual_dtype = getattr(model, "dtype", None)
     if not _device_matches(device, actual_device):
-        raise QwenDeviceMismatch(
-            f"Qwen model loaded on {actual_device}, expected {device}"
-        )
+        raise QwenDeviceMismatch(f"Qwen model loaded on {actual_device}, expected {device}")
     expected_dtype = dtype
     observed_dtype = _dtype_name(actual_dtype)
     if observed_dtype != expected_dtype:

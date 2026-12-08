@@ -67,9 +67,7 @@ def test_mixed_variant_always_keeps_decoder_fp32() -> None:
     )
 
     assert variants["int8"]["release_eligible"]
-    assert variants["int8"]["runtime_graphs"]["text_encoder"] == (
-        "int8/text_encoder.onnx"
-    )
+    assert variants["int8"]["runtime_graphs"]["text_encoder"] == ("int8/text_encoder.onnx")
     assert variants["int8"]["runtime_graphs"]["decoder"] == "fp32/decoder.onnx"
     assert not variants["fp32"]["release_eligible"]
 
@@ -87,11 +85,14 @@ def test_candidate_variants_are_never_release_eligible() -> None:
 def test_source_manifest_pins_exact_build_inputs(tmp_path: Path) -> None:
     checkpoint, config, source_manifest = _write_source(tmp_path)
 
-    assert builder._validate_source_manifest(
-        source_manifest,
-        checkpoint=checkpoint,
-        config=config,
-    ) == "a" * 40
+    assert (
+        builder._validate_source_manifest(
+            source_manifest,
+            checkpoint=checkpoint,
+            config=config,
+        )
+        == "a" * 40
+    )
 
     checkpoint.write_bytes(b"tampered")
     with pytest.raises(ValueError, match="checksum mismatch"):

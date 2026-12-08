@@ -22,8 +22,10 @@ def test_parser_accepts_one_object_inside_prose() -> None:
 
 
 def test_parser_rejects_multiple_top_level_objects() -> None:
-    raw = json.dumps({"tool": "none", "arguments": {}}) + " " + json.dumps(
-        {"tool": "none", "arguments": {}}
+    raw = (
+        json.dumps({"tool": "none", "arguments": {}})
+        + " "
+        + json.dumps({"tool": "none", "arguments": {}})
     )
     with pytest.raises(RouterOutputError, match="multiple_json_objects"):
         parse_tool_decision(raw, max_chars=200)

@@ -1718,9 +1718,7 @@ class SocaEngine:
             if api_key and catalog is None and self._catalog_failure(provider, api_key) is None:
                 catalog_fetch = (provider, api_key)
         runtime_state = (
-            "ready"
-            if runtime_ready
-            else ("checking" if catalog_fetch is not None else "blocked")
+            "ready" if runtime_ready else ("checking" if catalog_fetch is not None else "blocked")
         )
         payload: dict[str, Any] = {
             "event": "llm_config",
@@ -1754,9 +1752,7 @@ class SocaEngine:
             fetch_provider, fetch_key = catalog_fetch
             self._start_catalog_fetch(fetch_provider, fetch_key, purpose="config")
 
-    def _llm_runtime_readiness(
-        self, settings: LlmSettings
-    ) -> tuple[bool, str | None, str | None]:
+    def _llm_runtime_readiness(self, settings: LlmSettings) -> tuple[bool, str | None, str | None]:
         """Report whether the selected backend can accept a chat without loading it.
 
         Local and remote are intentionally independent: a missing GGUF must
@@ -2092,10 +2088,7 @@ class SocaEngine:
         cached = self._cached_catalog(provider, api_key)
         if cached is not None:
             self._emit_catalog(provider, cached, "")
-        if (
-            self.llm_settings.backend == "remote"
-            and self.llm_settings.provider_key == provider.key
-        ):
+        if self.llm_settings.backend == "remote" and self.llm_settings.provider_key == provider.key:
             self._emit_llm_config()
 
     def _provider_from_command(self, command: dict[str, Any]) -> LLMProvider | None:

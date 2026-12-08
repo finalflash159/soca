@@ -282,8 +282,7 @@ class MarkdownVaultKnowledgeSource:
             return False
 
         has_out_of_vault_term = any(
-            snapshot.document_frequencies.get(term, 0) == 0
-            for term in set(query_terms)
+            snapshot.document_frequencies.get(term, 0) == 0 for term in set(query_terms)
         )
         if not has_out_of_vault_term:
             return True
@@ -297,8 +296,7 @@ class MarkdownVaultKnowledgeSource:
         document_count = len(snapshot.entries)
         query_weights = {
             term: math.log(
-                (document_count + 1.0)
-                / (snapshot.document_frequencies.get(term, 0) + 0.5)
+                (document_count + 1.0) / (snapshot.document_frequencies.get(term, 0) + 0.5)
             )
             + 1.0
             for term in query_term_set
@@ -315,28 +313,22 @@ class MarkdownVaultKnowledgeSource:
                         entry.body_terms,
                     )
                 )
-                coverage = sum(
-                    weight
-                    for term, weight in query_weights.items()
-                    if term in document_terms
-                ) / total_query_weight
+                coverage = (
+                    sum(weight for term, weight in query_weights.items() if term in document_terms)
+                    / total_query_weight
+                )
                 current = coverage_by_document.get(entry.document.path, 0.0)
                 coverage_by_document[entry.document.path] = max(current, coverage)
 
         best_path = max(best_by_document, key=best_by_document.__getitem__)
-        if (
-            coverage_by_document.get(best_path, 0.0)
-            < self.scoring.min_out_of_vault_query_coverage
-        ):
+        if coverage_by_document.get(best_path, 0.0) < self.scoring.min_out_of_vault_query_coverage:
             return False
 
         scores = sorted(best_by_document.values(), reverse=True)
         if len(scores) < 2:
             return True
 
-        return (
-            scores[0] / scores[1] >= self.scoring.min_out_of_vault_score_ratio
-        )
+        return scores[0] / scores[1] >= self.scoring.min_out_of_vault_score_ratio
 
     def _score_prepared(
         self,
@@ -538,9 +530,7 @@ class MarkdownVaultKnowledgeSource:
     @staticmethod
     def _markdown_sections(lines: list[str]) -> tuple[tuple[int, int], ...]:
         heading_indexes = [
-            index
-            for index, line in enumerate(lines)
-            if re.match(r"^#{1,6}\s+\S", line.strip())
+            index for index, line in enumerate(lines) if re.match(r"^#{1,6}\s+\S", line.strip())
         ]
         return tuple(
             (

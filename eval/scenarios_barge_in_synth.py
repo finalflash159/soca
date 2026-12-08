@@ -130,9 +130,7 @@ def make_backchannel(
     far: np.ndarray, rir: np.ndarray, backchannel: np.ndarray, onset_ms: float, alpha: float
 ) -> SynthScenario:
     far_a, near_a = _echo_plus_segment(far, rir, backchannel, onset_ms, alpha)
-    return SynthScenario(
-        "backchannel", far_a, near_a, expected_interrupt=False, onset_ms=onset_ms
-    )
+    return SynthScenario("backchannel", far_a, near_a, expected_interrupt=False, onset_ms=onset_ms)
 
 
 def _load_wav(path: Path) -> np.ndarray:

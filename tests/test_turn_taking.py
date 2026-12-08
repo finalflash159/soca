@@ -73,13 +73,13 @@ def test_tracker_ignores_short_blip():
     tracker = IncrementalVadTracker(model)
     tracker.feed(frames(4))
     assert tracker.has_speech is False
-    assert tracker.silence_run_ms == 0.0   # no speech yet -> silence not counted
+    assert tracker.silence_run_ms == 0.0  # no speech yet -> silence not counted
 
 
 def test_tracker_buffers_residual_and_resets():
     model = FakeSilero([0.9] * 10)
     tracker = IncrementalVadTracker(model)
-    tracker.feed(np.zeros(1600, dtype=np.float32))   # 3 frame + residual 64
+    tracker.feed(np.zeros(1600, dtype=np.float32))  # 3 frame + residual 64
     assert len(tracker._residual) == 1600 - 3 * VAD_FRAME_SAMPLES
     tracker.reset()
     assert model.resets == 1 and tracker.speech_ms == 0.0
@@ -91,8 +91,8 @@ def test_local_agreement_commits_common_prefix_only():
     committed, tentative = la.update("cho mình hỏi về lịch")
     assert committed == "cho mình hỏi"
     assert tentative == "về lịch"
-    committed, _ = la.update("cho mình hỏi vệ sinh")   # tail changed its mind
-    assert committed == "cho mình hỏi"                 # committed never shrinks
+    committed, _ = la.update("cho mình hỏi vệ sinh")  # tail changed its mind
+    assert committed == "cho mình hỏi"  # committed never shrinks
 
 
 def test_partial_interval_from_cost():

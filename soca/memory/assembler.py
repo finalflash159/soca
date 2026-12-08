@@ -47,8 +47,7 @@ class PromptContextAssembler:
         archive_hits_source = archive.hits if archive is not None else ()
         archive_citations_source = archive.citations if archive is not None else ()
         archive_paths = {
-            str(getattr(getattr(hit, "document", None), "path", ""))
-            for hit in archive_hits_source
+            str(getattr(getattr(hit, "document", None), "path", "")) for hit in archive_hits_source
         }
         retained_archive_paths = {path for path in archive_paths if path and path in archive_text}
         archive_hits = tuple(

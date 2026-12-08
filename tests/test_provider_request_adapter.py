@@ -44,7 +44,7 @@ def test_openrouter_unified_reasoning_uses_extra_body() -> None:
 
     assert options["extra_body"] == {
         "provider": {"allow_fallbacks": False},
-        "reasoning": {"enabled": True, "exclude": True}
+        "reasoning": {"enabled": True, "exclude": True},
     }
 
 

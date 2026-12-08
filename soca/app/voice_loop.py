@@ -34,6 +34,8 @@ from soca.tts import VALTEC_TTS_CONFIG
 InputFn = Callable[[str], str]
 RuntimeBuilder = Callable[[ResolvedVoiceRuntimeConfig], VoiceRuntimeBundle]
 Recorder = Callable[..., np.ndarray]
+
+
 def run_voice_loop(
     config: ResolvedVoiceRuntimeConfig,
     *,
@@ -208,9 +210,7 @@ def run_voice_loop(
             cleanup_failures.append(("runtime", exc))
         if cleanup_failures:
             details = "; ".join(f"{name}: {error}" for name, error in cleanup_failures)
-            raise RuntimeError(
-                f"Voice loop cleanup failed: {details}"
-            ) from cleanup_failures[0][1]
+            raise RuntimeError(f"Voice loop cleanup failed: {details}") from cleanup_failures[0][1]
 
 
 def _turn_streaming(

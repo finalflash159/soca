@@ -66,9 +66,7 @@ class GoalCheckpointStore:
         except OSError as exc:
             raise GoalCheckpointError("cannot create goal checkpoint root") from exc
         if root_path.is_symlink() or not root_path.is_dir():
-            raise GoalCheckpointPermissionError(
-                "goal checkpoint root must be a real directory"
-            )
+            raise GoalCheckpointPermissionError("goal checkpoint root must be a real directory")
         os.chmod(root_path, 0o700)
         self.root = root_path
 
@@ -132,9 +130,7 @@ class GoalCheckpointStore:
                 ),
             }
             encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
-            descriptor, temporary = tempfile.mkstemp(
-                prefix=".goal-", suffix=".json", dir=self.root
-            )
+            descriptor, temporary = tempfile.mkstemp(prefix=".goal-", suffix=".json", dir=self.root)
             try:
                 os.fchmod(descriptor, 0o600)
                 with os.fdopen(descriptor, "wb") as handle:

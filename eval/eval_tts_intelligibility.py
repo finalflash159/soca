@@ -41,8 +41,7 @@ def build_wer_report(
     return {
         "schema_version": "soca-tts-wer-v1",
         "groups": {
-            group_label.strip(): sum(float(verdict.wer) for verdict in verdicts)
-            / len(verdicts)
+            group_label.strip(): sum(float(verdict.wer) for verdict in verdicts) / len(verdicts)
         },
         "details": {
             group_label.strip(): {
@@ -72,9 +71,9 @@ def _resample_to_asr(audio: np.ndarray, source_rate: int) -> np.ndarray:
     from scipy.signal import resample_poly
 
     divisor = math.gcd(source_rate, ASR_SAMPLE_RATE)
-    return resample_poly(
-        audio, ASR_SAMPLE_RATE // divisor, source_rate // divisor
-    ).astype(np.float32, copy=False)
+    return resample_poly(audio, ASR_SAMPLE_RATE // divisor, source_rate // divisor).astype(
+        np.float32, copy=False
+    )
 
 
 def run_synth(args: argparse.Namespace) -> int:
@@ -126,8 +125,7 @@ def run_synth(args: argparse.Namespace) -> int:
             )
             done += 1
             print(
-                f"[{done:3d}/{total}] {corpus_name:<10} {item.item_id}  "
-                f"{result.latency_ms:6.0f}ms",
+                f"[{done:3d}/{total}] {corpus_name:<10} {item.item_id}  {result.latency_ms:6.0f}ms",
                 flush=True,
             )
 
@@ -201,9 +199,7 @@ def run_score(args: argparse.Namespace) -> int:
         )
 
     summaries = aggregate(verdicts)
-    asr_label = (
-        f"qwen:{args.qwen_model_path}" if args.asr_backend == "qwen" else args.asr_model
-    )
+    asr_label = f"qwen:{args.qwen_model_path}" if args.asr_backend == "qwen" else args.asr_model
     print(f"\n=== TTS intelligibility: engine={manifest.engine} voice={manifest.voice} ===")
     print(f"ASR: {asr_label}\n")
     print(f"{'corpus':<12} {'pass':>10} {'rate':>8} {'mean WER':>10}")

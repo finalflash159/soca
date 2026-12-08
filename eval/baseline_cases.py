@@ -98,11 +98,7 @@ def load_cases(path: Path, *, quality_suite: bool = False) -> tuple[RemediationC
             expected_values = (expected_sources, expected_tools, expected_citations)
             if not all(isinstance(values, list) for values in expected_values):
                 raise ValueError(f"{path}:{line_no} expected values must be JSON lists")
-            if not all(
-                isinstance(value, str)
-                for values in expected_values
-                for value in values
-            ):
+            if not all(isinstance(value, str) for values in expected_values for value in values):
                 raise ValueError(f"{path}:{line_no} expected values must be strings")
             seen.add(case_id)
             cases.append(
@@ -132,24 +128,22 @@ def load_cases(path: Path, *, quality_suite: bool = False) -> tuple[RemediationC
 def assert_quality_eligible(cases: tuple[RemediationCase, ...]) -> None:
     """Fail closed when a quality/release collection contains demo/smoke rows."""
 
-    ineligible = [case.case_id for case in cases if case.dataset_class not in QUALITY_DATASET_CLASSES]
+    ineligible = [
+        case.case_id for case in cases if case.dataset_class not in QUALITY_DATASET_CLASSES
+    ]
     if ineligible:
-        raise ValueError("quality/release suite contains non-quality cases: " + ", ".join(ineligible))
+        raise ValueError(
+            "quality/release suite contains non-quality cases: " + ", ".join(ineligible)
+        )
 
 
 def assert_no_family_leakage(cases: tuple[RemediationCase, ...]) -> None:
     splits_by_family: dict[str, set[str]] = defaultdict(set)
     for case in cases:
         splits_by_family[case.family].add(case.split)
-    leaked = sorted(
-        family
-        for family, splits in splits_by_family.items()
-        if len(splits) > 1
-    )
+    leaked = sorted(family for family, splits in splits_by_family.items() if len(splits) > 1)
     if leaked:
-        raise ValueError(
-            "paraphrase families cross dataset splits: " + ", ".join(leaked)
-        )
+        raise ValueError("paraphrase families cross dataset splits: " + ", ".join(leaked))
 
 
 __all__ = [

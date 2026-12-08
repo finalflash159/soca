@@ -150,7 +150,16 @@ def _encode(proposal: MemoryProposal) -> bytes:
 def _decode(payload: object) -> MemoryProposal:
     if not isinstance(payload, dict):
         raise ValueError("proposal root must be an object")
-    required = {"id", "kind", "statement", "evidence_excerpt", "confidence", "source_episode_id", "created_at", "status"}
+    required = {
+        "id",
+        "kind",
+        "statement",
+        "evidence_excerpt",
+        "confidence",
+        "source_episode_id",
+        "created_at",
+        "status",
+    }
     if set(payload) != required:
         raise ValueError("proposal schema is invalid")
     return MemoryProposal(

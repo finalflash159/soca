@@ -53,17 +53,33 @@ def _classification_metrics(
     actual: list[str],
 ) -> dict[str, float | int]:
     tool_labels = sorted({label for label in (*expected, *actual) if label != "none"})
-    true_positive = sum(left == right and right != "none" for left, right in zip(expected, actual, strict=True))
-    false_positive = sum(right != "none" and left != right for left, right in zip(expected, actual, strict=True))
-    false_negative = sum(left != "none" and left != right for left, right in zip(expected, actual, strict=True))
-    precision = true_positive / (true_positive + false_positive) if true_positive + false_positive else 0.0
-    recall = true_positive / (true_positive + false_negative) if true_positive + false_negative else 0.0
+    true_positive = sum(
+        left == right and right != "none" for left, right in zip(expected, actual, strict=True)
+    )
+    false_positive = sum(
+        right != "none" and left != right for left, right in zip(expected, actual, strict=True)
+    )
+    false_negative = sum(
+        left != "none" and left != right for left, right in zip(expected, actual, strict=True)
+    )
+    precision = (
+        true_positive / (true_positive + false_positive) if true_positive + false_positive else 0.0
+    )
+    recall = (
+        true_positive / (true_positive + false_negative) if true_positive + false_negative else 0.0
+    )
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
     per_tool: dict[str, dict[str, float | int]] = {}
     for label in tool_labels:
-        tp = sum(left == label and right == label for left, right in zip(expected, actual, strict=True))
-        fp = sum(left != label and right == label for left, right in zip(expected, actual, strict=True))
-        fn = sum(left == label and right != label for left, right in zip(expected, actual, strict=True))
+        tp = sum(
+            left == label and right == label for left, right in zip(expected, actual, strict=True)
+        )
+        fp = sum(
+            left != label and right == label for left, right in zip(expected, actual, strict=True)
+        )
+        fn = sum(
+            left == label and right != label for left, right in zip(expected, actual, strict=True)
+        )
         p = tp / (tp + fp) if tp + fp else 0.0
         r = tp / (tp + fn) if tp + fn else 0.0
         per_tool[label] = {
@@ -76,12 +92,15 @@ def _classification_metrics(
         "precision": precision,
         "recall": recall,
         "f1": f1,
-        "accuracy": sum(left == right for left, right in zip(expected, actual, strict=True)) / len(expected),
+        "accuracy": sum(left == right for left, right in zip(expected, actual, strict=True))
+        / len(expected),
         "per_tool": per_tool,
     }
 
 
-def _score_rows(rows: tuple[dict[str, Any], ...], predictions: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def _score_rows(
+    rows: tuple[dict[str, Any], ...], predictions: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
     scored: list[tuple[dict[str, Any], dict[str, Any]]] = []
     for row in rows:
         prediction = predictions.get(str(row["id"]))
@@ -89,17 +108,26 @@ def _score_rows(rows: tuple[dict[str, Any], ...], predictions: dict[str, dict[st
             scored.append((row, prediction))
     expected = [str(row["expected_tool"]) for row, _ in scored]
     actual = [str(prediction.get("tool", "none")) for _, prediction in scored]
-    metrics = _classification_metrics(expected, actual) if scored else _classification_metrics(["none"], ["none"])
-    latencies = [float(prediction["latency_ms"]) for _, prediction in scored if "latency_ms" in prediction]
+    metrics = (
+        _classification_metrics(expected, actual)
+        if scored
+        else _classification_metrics(["none"], ["none"])
+    )
+    latencies = [
+        float(prediction["latency_ms"]) for _, prediction in scored if "latency_ms" in prediction
+    ]
     none_count = sum(label == "none" for label in expected)
     false_triggers = sum(
-        left == "none" and right != "none"
-        for left, right in zip(expected, actual, strict=True)
+        left == "none" and right != "none" for left, right in zip(expected, actual, strict=True)
     )
 
     slices: dict[str, dict[str, Any]] = {}
     for slice_name in sorted({str(row.get("slice", "unlabelled")) for row, _ in scored}):
-        slice_pairs = [(row, prediction) for row, prediction in scored if str(row.get("slice", "unlabelled")) == slice_name]
+        slice_pairs = [
+            (row, prediction)
+            for row, prediction in scored
+            if str(row.get("slice", "unlabelled")) == slice_name
+        ]
         slice_expected = [str(row["expected_tool"]) for row, _ in slice_pairs]
         slice_actual = [str(prediction.get("tool", "none")) for _, prediction in slice_pairs]
         slice_metrics = _classification_metrics(slice_expected, slice_actual)
@@ -170,11 +198,15 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--predictions", type=Path)
-    parser.add_argument("--tier", choices=["deterministic", "semantic", "llm", "cascade"], default="deterministic")
+    parser.add_argument(
+        "--tier", choices=["deterministic", "semantic", "llm", "cascade"], default="deterministic"
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(evaluate(args.dataset, args.predictions, tier=args.tier), indent=2) + "\n")
+    args.output.write_text(
+        json.dumps(evaluate(args.dataset, args.predictions, tier=args.tier), indent=2) + "\n"
+    )
     return 0
 
 

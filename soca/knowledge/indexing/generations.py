@@ -150,7 +150,9 @@ class DenseGenerationBuilder:
         if not index.chunks:
             raise ValueError("cannot build a dense generation without chunks")
         fingerprint = embedding_fingerprint_for(model)
-        existing = None if force else self.load_ready(spec, index=index, revision=revision, model=model)
+        existing = (
+            None if force else self.load_ready(spec, index=index, revision=revision, model=model)
+        )
         if existing is not None:
             row = self.catalog.ready_generation(
                 spec,
@@ -214,7 +216,9 @@ class DenseGenerationBuilder:
 
             hashes = tuple(embedding_input_hash(fingerprint, chunk.text) for chunk in index.chunks)
             missing_positions = tuple(
-                position for position, input_hash in enumerate(hashes) if input_hash not in old_vectors
+                position
+                for position, input_hash in enumerate(hashes)
+                if input_hash not in old_vectors
             )
             reused_rows = len(index.chunks) - len(missing_positions)
             missing = tuple(index.chunks[position].text for position in missing_positions)
@@ -230,9 +234,7 @@ class DenseGenerationBuilder:
             batch_size = 32
             for start in range(0, len(missing), batch_size):
                 batch = missing[start : start + batch_size]
-                encoded_batches.append(
-                    np.asarray(model.embed_documents(batch), dtype=np.float32)
-                )
+                encoded_batches.append(np.asarray(model.embed_documents(batch), dtype=np.float32))
                 self.catalog.update_job_progress(
                     job,
                     completed=min(start + len(batch), len(missing)),
@@ -262,7 +264,9 @@ class DenseGenerationBuilder:
                 if np.any(norms <= 1e-12):
                     raise ValueError("embedding backend returned zero-norm vectors")
                 encoded = np.ascontiguousarray(encoded / norms, dtype=np.float32)
-            dimension = int(encoded.shape[1]) if missing else int(next(iter(old_vectors.values())).shape[0])
+            dimension = (
+                int(encoded.shape[1]) if missing else int(next(iter(old_vectors.values())).shape[0])
+            )
             vectors = np.empty((len(index.chunks), dimension), dtype=np.float32)
             encoded_position = 0
             for position, input_hash in enumerate(hashes):
@@ -322,7 +326,10 @@ class DenseGenerationBuilder:
                     reused_rows,
                     len(missing_positions),
                 )
-            rows = tuple((position, chunk.chunk_id, hashes[position]) for position, chunk in enumerate(index.chunks))
+            rows = tuple(
+                (position, chunk.chunk_id, hashes[position])
+                for position, chunk in enumerate(index.chunks)
+            )
             self.catalog.publish_generation(
                 spec,
                 generation_id=generation_id,
