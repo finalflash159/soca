@@ -6,6 +6,7 @@ import importlib.util
 import json
 import stat
 import sys
+import time
 from dataclasses import replace
 from pathlib import Path
 
@@ -448,6 +449,13 @@ def test_quick_verify_survives_a_permission_change(tmp_path: Path) -> None:
     identical — the same category error as `st_dev`. The chmod here is real
     rather than mocked, and the test asserts `ctime_ns` actually moved so it
     cannot pass vacuously.
+
+    The chmod repeats until the value moves. Linux stamps an inode change from a
+    coarse clock (`ktime_get_coarse_real_ts64`, jiffy-granular, so 1-4 ms on a
+    typical kernel), and two chmods microseconds apart therefore land on the same
+    `ctime_ns`. A single chmod passed on APFS and failed on the CI runner for
+    that reason alone. Waiting for the clock to tick keeps the operation real
+    instead of relaxing the assertion that makes the test meaningful.
     """
     spec, source, root = _fixture(tmp_path)
     store = QwenArtifactStore(root, disk_free=lambda _: spec.total_bytes * 3)
@@ -461,10 +469,19 @@ def test_quick_verify_survives_a_permission_change(tmp_path: Path) -> None:
 
     config = spec.model_path(root) / "config.json"
     before = config.stat()
-    config.chmod(0o600)
-    config.chmod(stat.S_IMODE(before.st_mode))
-    after = config.stat()
-    assert after.st_ctime_ns != before.st_ctime_ns
+    mode = stat.S_IMODE(before.st_mode)
+    deadline = time.monotonic() + 5.0
+    while True:
+        config.chmod(0o600)
+        config.chmod(mode)
+        after = config.stat()
+        if after.st_ctime_ns != before.st_ctime_ns or time.monotonic() > deadline:
+            break
+        time.sleep(0.005)
+    assert after.st_ctime_ns != before.st_ctime_ns, (
+        "filesystem never moved ctime across repeated chmods; the test cannot "
+        "prove the store tolerates a ctime change"
+    )
     assert after.st_mtime_ns == before.st_mtime_ns
 
     store.verify(spec, deep=False)
