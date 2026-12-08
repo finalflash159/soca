@@ -238,6 +238,14 @@ Tests 1–3 were written first and confirmed red against the unmodified code;
 tests 4–5 are negative controls that must pass in both states, so that widening
 identity cannot quietly widen acceptance.
 
+Test 3 was corrected after this ADR was accepted. Its "the chmod really moved
+`ctime_ns`" assertion was written against a single chmod, which is sound on APFS
+(measured: 0 failures in 200 attempts) and wrong on Linux, where an inode change
+is stamped from a jiffy-granular coarse clock and two adjacent chmods share one
+`ctime_ns`. It failed on the CI runner. The chmod now repeats until the value
+moves, bounded at five seconds, so the assertion that makes the test
+non-vacuous is kept rather than relaxed.
+
 Real-flow check on the production artifacts, rather than fixtures: the real
 runtime receipt and both artifact receipts were rewritten to carry the previous
 volume's absolute paths — the exact state a relocation leaves — and then
